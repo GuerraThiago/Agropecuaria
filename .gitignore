@@ -1,0 +1,12 @@
+﻿# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Datos: nunca subir copias de bases ni planillas
+*.bak
+*.mdf
+*.ldf
+*.xlsx
