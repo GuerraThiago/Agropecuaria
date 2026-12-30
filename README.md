@@ -1,12 +1,25 @@
 # Agropecuaria: gestión de personal y liquidación de jornales
 
-Aplicación de escritorio para registrar empleados, horas trabajadas, faltas, extras y adelantos, calcular el total a cobrar e imprimir el comprobante. La desarrollé a partir de mis pasantías de 2025 en una empresa agropecuaria.
+Aplicación de escritorio para registrar empleados, horas trabajadas, faltas, extras y adelantos, calcular el total a cobrar e imprimir el comprobante. Nació en mis pasantías de 2025 en una empresa agropecuaria, en un trabajo en equipo con un compañero de curso.
 
 "Agropecuaria" es un nombre genérico. Todos los datos de este repositorio son inventados.
 
 > **Estado: primera versión.** Funciona con datos de ejemplo, pero no está lista para usarse con datos reales. Las mejoras previstas están en [Próxima versión](#próxima-versión).
 
 ![Liquidación con datos de ejemplo](docs/capturas/04-liquidacion.png)
+
+## El problema
+
+Las horas y los sueldos se llevaban en papel y en una planilla de Excel que se había vuelto muy larga. La carga era lenta y se producían errores de cálculo. El sistema busca reemplazar ambos, agilizar la carga y calcular el sueldo de forma automática.
+
+## Mi rol
+
+- Analicé el proceso que se quería mejorar y los problemas a resolver.
+- Diseñé la base de datos a partir de la información relevada.
+- Definí los formularios junto con mi compañero y un profesor.
+- Desarrollé el sistema en equipo con mi compañero. El cálculo del sueldo se basó en lo que pidió la empresa.
+
+El sistema se terminó durante las pasantías; no sé si la empresa llegó a implementarlo. Esta versión agrega correcciones y mejoras posteriores.
 
 ## Funciones
 
