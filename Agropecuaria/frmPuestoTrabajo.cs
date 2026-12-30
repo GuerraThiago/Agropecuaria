@@ -15,9 +15,11 @@ namespace Agropecuaria
         public frmPuestoTrabajo()
         {
             InitializeComponent();
+            titulo = this.Text;
         }
 
         #region Variables del formulario
+        readonly string titulo;
         // Variable que me permite saber en que botón hizo click del usuario
         string myEstado = "";
         // Objeto de la clase Empleado
@@ -115,6 +117,8 @@ namespace Agropecuaria
                     gpbBusquedad_Nombre.Visible = false;
                     txtNombre.Enabled = true;
                     txtJornal.Enabled = true;
+                    dtpDesde.Enabled = true;
+                    btnQuitar.Enabled = false;
                     break;
                 // Si el usuario está buscando
                 case "B":
@@ -124,6 +128,8 @@ namespace Agropecuaria
                     gpbBusquedad_Nombre.Visible = true;
                     txtNombre.Enabled = false;
                     txtJornal.Enabled = false;
+                    dtpDesde.Enabled = false;
+                    btnQuitar.Enabled = true;
                     break;
                 // Si el usuario no hace nada
                 case "C":
@@ -133,6 +139,8 @@ namespace Agropecuaria
                     gpbBusquedad_Nombre.Visible = false;
                     txtNombre.Enabled = false;
                     txtJornal.Enabled = false;
+                    dtpDesde.Enabled = false;
+                    btnQuitar.Enabled = true;
                     break;
 
             }
@@ -143,8 +151,9 @@ namespace Agropecuaria
             #region Método que carga la grilla
         private void CargarGrilla()
         {
+            this.Text = titulo;
             // Armo la consulta
-            string sMyCad = "select * from PUESTO_TRABAJO order by NOMBRE_PUESTO";
+            string sMyCad = "select * from Vista_Puestos order by NOMBRE_PUESTO";
             // Ejecuto la consulta y almaceno la respuesta en un datatable
             DataTable myDt = clsMetodos.GetSql(sMyCad);
             // Evito que se generen columnas en la grilla que no necesito ver
@@ -169,7 +178,8 @@ namespace Agropecuaria
         {
             // Paso los datos de las propiedades del objeto a sus correspondientes controles
             txtNombre.Text = myPuesto.NOMBRE_PUESTO;
-            txtJornal.Text = myPuesto.JORNAL.ToString();
+            txtJornal.Text = clsMetodos.Mostrar(myPuesto.JORNAL);
+            CargarHistorial();
 
         }
         #endregion
@@ -188,6 +198,12 @@ namespace Agropecuaria
                 clsMetodos.Avisar("Complete el nombre del puesto y un jornal mayor que cero.");
                 return false;
             }
+            if (myEstado == "M" && clsCalculo.CambioGrande(myPuesto.JORNAL, jornal)
+                && !clsMetodos.Confirmar("El jornal pasa de " + clsMetodos.Mostrar(myPuesto.JORNAL) + " a " + clsMetodos.Mostrar(jornal) + ". ¿Es correcto?"))
+            {
+                txtJornal.Focus();
+                return false;
+            }
             myPuesto.NOMBRE_PUESTO = txtNombre.Text.Trim();
             myPuesto.JORNAL = jornal;
             return true;
@@ -199,12 +215,19 @@ namespace Agropecuaria
             // Dejo vacíos todos los controles
             txtNombre.Text = "";
             txtJornal.Text = "";
+            dtpDesde.Value = DateTime.Today;
+            dgvHistorial.DataSource = null;
 
         }
         #endregion
 
         private void frmPuestoTrabajo_Load(object sender, EventArgs e)
         {
+            clsMetodos.FormatoImportes(dgvPuesto, "JORNAL");
+            dgvHistorial.AutoGenerateColumns = false;
+            clsMetodos.AgregarColumna(dgvHistorial, "DESDE", "RIGE DESDE", 110);
+            clsMetodos.AgregarColumna(dgvHistorial, "JORNAL", "JORNAL", 120);
+            clsMetodos.FormatoImportes(dgvHistorial, "JORNAL");
             CargarGrilla();
             myEstado = "C";
             ActivarBotones();
@@ -255,6 +278,7 @@ namespace Agropecuaria
         {
             GrillaObjeto();
             ObjetoControles();
+            dtpDesde.Value = DateTime.Today;
             // Establezco mi estado en espera
             myEstado = "M";
             // Activo los botones y habilito los controles
@@ -312,7 +336,11 @@ namespace Agropecuaria
             DialogResult myRespuesta = MessageBox.Show("Confirma eliminar el registro seleccionado ? ", "ADVERTENCIA", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (myRespuesta == DialogResult.Yes)
             {
-                clsMetodos.Intentar(() => clsMetodos.Ejecutar("delete from PUESTO_TRABAJO where COD_PUESTO = @cod", clsMetodos.Par("@cod", myPuesto.COD_PUESTO)));
+                clsMetodos.Intentar(() => clsMetodos.EnTransaccion(() =>
+                {
+                    clsMetodos.Ejecutar("delete from JORNAL_PUESTO where COD_PUESTO = @cod", clsMetodos.Par("@cod", myPuesto.COD_PUESTO));
+                    clsMetodos.Ejecutar("delete from PUESTO_TRABAJO where COD_PUESTO = @cod", clsMetodos.Par("@cod", myPuesto.COD_PUESTO));
+                }));
                 // Recargo la grilla para que se reflejen los cambios.
                 CargarGrilla();
                 ActivarBotones();
@@ -325,7 +353,7 @@ namespace Agropecuaria
         {
             // A medida que el usuario va escribiendo lo que busca, actualizo la grilla
             dgvPuesto.AutoGenerateColumns = false;
-            dgvPuesto.DataSource = clsMetodos.GetSql("select * from PUESTO_TRABAJO where NOMBRE_PUESTO like @nombre order by NOMBRE_PUESTO",
+            dgvPuesto.DataSource = clsMetodos.GetSql("select * from Vista_Puestos where NOMBRE_PUESTO like @nombre order by NOMBRE_PUESTO",
                 clsMetodos.Par("@nombre", clsMetodos.EmpiezaCon(txtNombre_Busquedad.Text)));
         }
         #endregion
@@ -333,25 +361,20 @@ namespace Agropecuaria
         #region Evento Click del botón Aceptar
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (myEstado != "B")
+            // En una búsqueda, Aceptar deja la lista filtrada. Para volver a verla completa, se pulsa Buscar otra vez.
+            if (myEstado == "B")
             {
-                if (!ControlesObjeto()) return;
-                string sql = myEstado == "A"
-                    ? "insert into PUESTO_TRABAJO (NOMBRE_PUESTO, JORNAL) values (@nombre, @jornal)"
-                    : "update PUESTO_TRABAJO set NOMBRE_PUESTO = @nombre, JORNAL = @jornal where COD_PUESTO = @cod";
-                if (!clsMetodos.Intentar(() => clsMetodos.Ejecutar(sql,
-                    clsMetodos.Par("@nombre", myPuesto.NOMBRE_PUESTO),
-                    clsMetodos.Par("@jornal", myPuesto.JORNAL),
-                    clsMetodos.Par("@cod", myPuesto.COD_PUESTO)))) return;
+                myEstado = "C";
+                if (txtNombre_Busquedad.Text != "") this.Text = titulo + " - filtro: " + txtNombre_Busquedad.Text;
+                ActivarBotones();
+                HabilitarControles();
+                return;
             }
+            if (!ControlesObjeto() || !clsMetodos.Intentar(() => clsMetodos.EnTransaccion(Guardar))) return;
             int codigo = myPuesto.COD_PUESTO;
-            bool alta = myEstado == "A";
             // Recargo los datos a la grilla para que se vean los cambios
             CargarGrilla();
-            if (!alta)
-            {
-                ReposicionarById(codigo);
-            }
+            ReposicionarById(codigo);
             // Cambio el estado de la variable de control
             myEstado = "C";
             // Activo los botones y habilito los controles
@@ -360,6 +383,48 @@ namespace Agropecuaria
         }
         #endregion
 
+
+        // El jornal se guarda con la fecha desde la que rige. Los días anteriores conservan el suyo.
+        private void Guardar()
+        {
+            if (myEstado == "A")
+            {
+                myPuesto.COD_PUESTO = clsMetodos.Insertar("insert into PUESTO_TRABAJO (NOMBRE_PUESTO) values (@nombre)",
+                    clsMetodos.Par("@nombre", myPuesto.NOMBRE_PUESTO));
+            }
+            else
+            {
+                clsMetodos.Ejecutar("update PUESTO_TRABAJO set NOMBRE_PUESTO = @nombre where COD_PUESTO = @cod",
+                    clsMetodos.Par("@nombre", myPuesto.NOMBRE_PUESTO), clsMetodos.Par("@cod", myPuesto.COD_PUESTO));
+            }
+            // Si solo cambió el nombre, no hace falta una vigencia nueva
+            clsMetodos.Ejecutar("if isnull(dbo.fn_Jornal(@cod, @desde), 0) <> @jornal exec dbo.usp_CambiarJornal @cod, @desde, @jornal",
+                clsMetodos.Par("@cod", myPuesto.COD_PUESTO), clsMetodos.Par("@desde", dtpDesde.Value), clsMetodos.Par("@jornal", myPuesto.JORNAL));
+        }
+
+        private void CargarHistorial()
+        {
+            dgvHistorial.DataSource = clsMetodos.GetSql("select DESDE, JORNAL from JORNAL_PUESTO where COD_PUESTO = @cod order by DESDE desc",
+                clsMetodos.Par("@cod", myPuesto.COD_PUESTO));
+        }
+
+        // Quita un jornal cargado por error. Siempre tiene que quedar uno.
+        private void btnQuitar_Click(object sender, EventArgs e)
+        {
+            if (dgvHistorial.CurrentRow == null) return;
+            if (dgvHistorial.RowCount == 1)
+            {
+                clsMetodos.Avisar("El puesto necesita al menos un jornal. Modifíquelo en lugar de quitarlo.");
+                return;
+            }
+            DateTime desde = Convert.ToDateTime(dgvHistorial.CurrentRow.Cells["DESDE"].Value);
+            if (!clsMetodos.Confirmar("¿Quitar el jornal que rige desde el " + desde.ToString("dd/MM/yyyy") + "? Los períodos cerrados no cambian.")) return;
+            int codigo = myPuesto.COD_PUESTO;
+            clsMetodos.Intentar(() => clsMetodos.Ejecutar("delete from JORNAL_PUESTO where COD_PUESTO = @cod and DESDE = @desde",
+                clsMetodos.Par("@cod", codigo), clsMetodos.Par("@desde", desde)));
+            CargarGrilla();
+            ReposicionarById(codigo);
+        }
 
         private void dgvPuesto_SelectionChanged(object sender, EventArgs e)
         {

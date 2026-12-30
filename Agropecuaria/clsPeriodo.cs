@@ -28,6 +28,23 @@ namespace Agropecuaria
             HastaExclusivo = Codigo == Primera ? primero.AddDays(15) : primero.AddMonths(1);
         }
 
+        // El período que sigue a este, con la forma de cobro que tenga el empleado en ese mes
+        public clsPeriodo Siguiente(int codEmpleado)
+        {
+            return DelEmpleado(codEmpleado, HastaExclusivo);
+        }
+
+        public static clsPeriodo DelEmpleado(int codEmpleado, DateTime fecha)
+        {
+            return new clsPeriodo(fecha, FormaCobro(codEmpleado, fecha.Year, fecha.Month));
+        }
+
+        // Primer día de un período, a partir del año, el mes y el código
+        public static DateTime PrimerDia(int año, int mes, int codigo)
+        {
+            return new DateTime(año, mes, codigo == Segunda ? 16 : 1);
+        }
+
         // Período que corresponde a una fecha según la forma de cobro (M = mensual, Q = quincenal)
         public static int Proponer(DateTime fecha, string formaCobro)
         {
@@ -46,6 +63,14 @@ namespace Agropecuaria
                 case Segunda: return "2.ª quincena";
                 default: return "Mensual";
             }
+        }
+
+        // Si la fecha no cae en el período elegido, pide confirmación. Devuelve false si hay que corregir.
+        public static bool ConfirmarFecha(DateTime fecha, int año, int mes, int codigo)
+        {
+            bool coincide = fecha.Year == año && fecha.Month == mes && (codigo == Mensual || codigo == (fecha.Day <= 15 ? Primera : Segunda));
+            return coincide || clsMetodos.Confirmar("La fecha es " + fecha.ToString("dd/MM/yyyy") + ", pero el período elegido es "
+                + Nombre(codigo).ToLower() + " de " + mes.ToString("00") + "/" + año + ". ¿Es correcto?");
         }
 
         public override string ToString()

@@ -29,6 +29,8 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.cboBusquedaAño = new System.Windows.Forms.ComboBox();
+            this.lblBusquedaAño = new System.Windows.Forms.Label();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.dgvRegistroHoras = new System.Windows.Forms.DataGridView();
             this.COD_REGISTRO = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -571,11 +573,13 @@
             // 
             // gpbBusqueda
             // 
+            this.gpbBusqueda.Controls.Add(this.cboBusquedaAño);
+            this.gpbBusqueda.Controls.Add(this.lblBusquedaAño);
             this.gpbBusqueda.Controls.Add(this.cboBusquedaMes);
             this.gpbBusqueda.Controls.Add(this.label8);
             this.gpbBusqueda.Location = new System.Drawing.Point(133, 233);
             this.gpbBusqueda.Name = "gpbBusqueda";
-            this.gpbBusqueda.Size = new System.Drawing.Size(241, 56);
+            this.gpbBusqueda.Size = new System.Drawing.Size(430, 56);
             this.gpbBusqueda.TabIndex = 27;
             this.gpbBusqueda.TabStop = false;
             this.gpbBusqueda.Text = "BUSQUEDA";
@@ -589,8 +593,6 @@
             this.cboBusquedaMes.Size = new System.Drawing.Size(121, 21);
             this.cboBusquedaMes.TabIndex = 28;
             this.cboBusquedaMes.SelectedValueChanged += new System.EventHandler(this.cboBusquedaMes_SelectedValueChanged);
-            this.cboBusquedaMes.TextChanged += new System.EventHandler(this.cboBusquedaMes_TextChanged);
-            this.cboBusquedaMes.Click += new System.EventHandler(this.cboBusquedaMes_Click);
             // 
             // label8
             // 
@@ -600,6 +602,22 @@
             this.label8.Size = new System.Drawing.Size(30, 13);
             this.label8.TabIndex = 29;
             this.label8.Text = "MES";
+            // 
+            // lblBusquedaAño
+            // 
+            this.lblBusquedaAño.Location = new System.Drawing.Point(240, 25);
+            this.lblBusquedaAño.Name = "lblBusquedaAño";
+            this.lblBusquedaAño.AutoSize = true;
+            this.lblBusquedaAño.Text = "AÑO";
+            // 
+            // cboBusquedaAño
+            // 
+            this.cboBusquedaAño.Location = new System.Drawing.Point(285, 22);
+            this.cboBusquedaAño.Name = "cboBusquedaAño";
+            this.cboBusquedaAño.Size = new System.Drawing.Size(121, 21);
+            this.cboBusquedaAño.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboBusquedaAño.FormattingEnabled = true;
+            this.cboBusquedaAño.SelectedValueChanged += new System.EventHandler(this.cboBusquedaMes_SelectedValueChanged);
             // 
             // frmRegistroHoras
             // 
@@ -700,5 +718,7 @@
         private System.Windows.Forms.ComboBox cboBusquedaMes;
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.ToolTip toolTip9;
+        private System.Windows.Forms.Label lblBusquedaAño;
+        private System.Windows.Forms.ComboBox cboBusquedaAño;
     }
 }

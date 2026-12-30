@@ -15,15 +15,16 @@ namespace Agropecuaria
         public frmRegistroHoras()
         {
             InitializeComponent();
+            titulo = this.Text;
         }
 
         #region Variables del formulario
+        readonly string titulo;
         // Variable que me permite saber en que botón hizo click del usuario
         string myEstado = "";
         // Objeto de la clase Empleado
         clsRegistroHoras myRegistro = new clsRegistroHoras();
 
-        bool bBusqueda = false;
 
 
         #endregion
@@ -171,6 +172,7 @@ namespace Agropecuaria
 
         private void CargarGrilla()
         {
+            this.Text = titulo;
             // Evito que se generen columnas en la grilla que no necesito ver
             dgvRegistroHoras.AutoGenerateColumns = false;
             dgvRegistroHoras.DataSource = clsMetodos.GetSql("select * from Vista_Registro where COD_EMPLEADOS = @emp order by FECHA desc",
@@ -214,7 +216,7 @@ namespace Agropecuaria
             cboCampo.SelectedValue = myRegistro.COD_CAMPO;
             dtpFecha.Value = myRegistro.FECHA;
             MostrarPeriodo();
-            txtHorasExtra.Text = myRegistro.HORAS_EXTRAS.ToString();
+            txtHorasExtra.Text = clsMetodos.Mostrar(myRegistro.HORAS_EXTRAS);
             rdbCompleta.Checked = myRegistro.JORNADA_COMPLETA;
             rdbMedia.Checked = !myRegistro.JORNADA_COMPLETA;
         }
@@ -263,9 +265,13 @@ namespace Agropecuaria
         #region Método que limpia los controles
         private void LimpiarControlesParaAgregar()
         {
-            // Dejo vacíos todos los controles
-
-            
+            // Copia el campo y la jornada del registro elegido, y propone el día hábil siguiente
+            DateTime fecha = dtpFecha.Value.Date.AddDays(1);
+            while (fecha.DayOfWeek == DayOfWeek.Saturday || fecha.DayOfWeek == DayOfWeek.Sunday)
+            {
+                fecha = fecha.AddDays(1);
+            }
+            dtpFecha.Value = fecha > DateTime.Today ? DateTime.Today : fecha;
         }
         #endregion
 
@@ -319,25 +325,9 @@ namespace Agropecuaria
         }
         #endregion
 
-        #region Evento Click del botón Buscar
-        private void btnBuscar_Click(object sender, EventArgs e)
-        {
-            // Establezco mi estado en espera
-            myEstado = "B";
-            // Activo los botones y habilito los controles
-            ActivarBotones();
-            HabilitarControles();
-            // Limpio el control de la búsqueda
-          //txtApellido_Busqueda.Text = "";
-            // Pongo el foco en el campo de búsqueda
-          //txtApellido_Busqueda.Focus();
-        }
-        #endregion
-
         #region Evento Click del botón Cancelar
         private void btnCancelar_Click(object sender, EventArgs e)
         {
-            bBusqueda = false;
             // Recargo la grilla
             CargarGrilla();
             // Establezco mi estado en espera
@@ -380,35 +370,61 @@ namespace Agropecuaria
         #region Evento Click del botón Aceptar
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            bBusqueda = false;
-            if (myEstado != "B")
+            // En una búsqueda, Aceptar deja la lista filtrada. Para volver a verla completa, se pulsa Buscar y Cancelar.
+            if (myEstado == "B")
             {
-                // Paso los datos de los controles al objeto
-                if (!ControlesObjeto()) return;
-                string sql = myEstado == "A"
-                    ? "insert into REGISTRO (COD_EMPLEADOS, COD_CAMPO, FECHA, JORNADA_COMPLETA, HORAS_EXTRAS) values (@emp, @campo, @fecha, @completa, @horas)"
-                    : "update REGISTRO set COD_CAMPO = @campo, FECHA = @fecha, JORNADA_COMPLETA = @completa, HORAS_EXTRAS = @horas where COD_REGISTRO = @cod";
-                if (!clsMetodos.Intentar(() => clsMetodos.Ejecutar(sql,
-                    clsMetodos.Par("@emp", myRegistro.COD_EMPLEADOS),
-                    clsMetodos.Par("@campo", myRegistro.COD_CAMPO),
-                    clsMetodos.Par("@fecha", myRegistro.FECHA),
-                    clsMetodos.Par("@completa", myRegistro.JORNADA_COMPLETA),
-                    clsMetodos.Par("@horas", myRegistro.HORAS_EXTRAS),
-                    clsMetodos.Par("@cod", myRegistro.COD_REGISTRO)))) return;
+                myEstado = "C";
+                if (cboBusquedaMes.SelectedValue != null) this.Text = titulo + " - filtro: " + cboBusquedaMes.Text + " de " + cboBusquedaAño.Text;
+                ActivarBotones();
+                HabilitarControles();
+                return;
+            }
+            // Paso los datos de los controles al objeto
+            if (!ControlesObjeto()) return;
+            if (!clsMetodos.Intentar(() =>
+            {
+                if (myEstado == "A")
+                {
+                    myRegistro.COD_REGISTRO = clsMetodos.Insertar(
+                        "insert into REGISTRO (COD_EMPLEADOS, COD_CAMPO, FECHA, JORNADA_COMPLETA, HORAS_EXTRAS) values (@emp, @campo, @fecha, @completa, @horas)",
+                        ParametrosRegistro());
+                }
+                else
+                {
+                    clsMetodos.Ejecutar(
+                        "update REGISTRO set COD_CAMPO = @campo, FECHA = @fecha, JORNADA_COMPLETA = @completa, HORAS_EXTRAS = @horas where COD_REGISTRO = @cod",
+                        ParametrosRegistro());
+                }
+            })) return;
+            if (myRegistro.HORAS_EXTRAS > 0)
+            {
+                foreach (string aviso in clsLiquidacion.AvisosHorasExtras(myRegistro.COD_EMPLEADOS, myRegistro.FECHA))
+                {
+                    clsMetodos.Avisar(aviso);
+                }
             }
             int codigo = myRegistro.COD_REGISTRO;
-            bool alta = myEstado == "A";
             // Recargo los datos a la grilla para que se vean los cambios
             CargarGrilla();
-            if (!alta)
-            {
-                ReposicionarById(codigo);
-            }
+            ReposicionarById(codigo);
             // Cambio el estado de la variable de control
             myEstado = "C";
             // Activo los botones y habilito los controles
             ActivarBotones();
             HabilitarControles();
+        }
+
+        private System.Data.SqlClient.SqlParameter[] ParametrosRegistro()
+        {
+            return new[]
+            {
+                clsMetodos.Par("@emp", myRegistro.COD_EMPLEADOS),
+                clsMetodos.Par("@campo", myRegistro.COD_CAMPO),
+                clsMetodos.Par("@fecha", myRegistro.FECHA),
+                clsMetodos.Par("@completa", myRegistro.JORNADA_COMPLETA),
+                clsMetodos.Par("@horas", myRegistro.HORAS_EXTRAS),
+                clsMetodos.Par("@cod", myRegistro.COD_REGISTRO)
+            };
         }
 
         private void btnImprimir_Click(object sender, EventArgs e)
@@ -431,11 +447,11 @@ namespace Agropecuaria
         {
             txtEmpleado.Text = clsGlobales.EmpleadoPublico.APELLIDO + ", " + clsGlobales.EmpleadoPublico.NOMBRE;
             
-            // Cargo el combobok del tipo de plantas
             clsMetodos.CargarCombo(cboMes, "MESES", "MES", "COD_MESES");
             clsMetodos.CargarCombo(cboAños, "AÑOS", "AÑOS", "COD_AÑOS");
             clsMetodos.CargarCombo(cboCampo, "CAMPO", "NOMBRE", "COD_CAMPO");
             clsMetodos.CargarCombo(cboBusquedaMes, "MESES", "MES", "COD_MESES");
+            clsMetodos.CargarCombo(cboBusquedaAño, "AÑOS", "AÑOS", "AÑOS");
             // Cargo los datos en la grilla
             CargarGrilla();
             // Establezco mi estado en espera
@@ -474,31 +490,22 @@ namespace Agropecuaria
             HabilitarControles();
             // Limpio el control de la búsqueda
             cboBusquedaMes.SelectedIndex = -1;
+            cboBusquedaAño.SelectedValue = DateTime.Today.Year;
             // Pongo el foco en el campo de búsqueda
             cboBusquedaMes.Focus();
         }
 
-        private void cboBusquedaMes_TextChanged(object sender, EventArgs e)
-        {
-            
-
-        }
-
         private void cboBusquedaMes_SelectedValueChanged(object sender, EventArgs e)
         {
-            if (bBusqueda && cboBusquedaMes.SelectedValue != null)
+            if (myEstado == "B" && cboBusquedaMes.SelectedValue != null && cboBusquedaAño.SelectedValue != null)
             {
                 dgvRegistroHoras.AutoGenerateColumns = false;
                 dgvRegistroHoras.DataSource = clsMetodos.GetSql(
-                    "select * from Vista_Registro where COD_EMPLEADOS = @emp and COD_MESES = @mes order by FECHA desc",
+                    "select * from Vista_Registro where COD_EMPLEADOS = @emp and COD_MESES = @mes and AÑOS = @anio order by FECHA desc",
                     clsMetodos.Par("@emp", clsGlobales.EmpleadoPublico.COD_EMPLEADOS),
-                    clsMetodos.Par("@mes", clsMetodos.Entero(cboBusquedaMes.SelectedValue)));
+                    clsMetodos.Par("@mes", clsMetodos.Entero(cboBusquedaMes.SelectedValue)),
+                    clsMetodos.Par("@anio", clsMetodos.Entero(cboBusquedaAño.SelectedValue)));
             }
-        }
-
-        private void cboBusquedaMes_Click(object sender, EventArgs e)
-        {
-            bBusqueda = true;
         }
     }
 } 

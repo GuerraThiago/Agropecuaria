@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace Agropecuaria
@@ -20,11 +21,49 @@ namespace Agropecuaria
             return new SqlParameter(nombre, valor ?? DBNull.Value);
         }
 
+        // Conexión compartida mientras dura EnTransaccion. Fuera de ella, cada consulta abre la suya.
+        private static SqlConnection conexionActual;
+        private static SqlTransaction transaccionActual;
+
+        // Ejecuta varias operaciones como una sola: se guardan todas o ninguna.
+        // Serializable: nadie puede cambiar lo que se leyó hasta que termina.
+        // Con confirmar = false deshace los cambios al final (lo usan las pruebas).
+        public static void EnTransaccion(Action accion, bool confirmar = true)
+        {
+            if (conexionActual != null)
+            {
+                accion(); // ya hay una transacción abierta: se suma a ella
+                return;
+            }
+            using (SqlConnection con = new SqlConnection(clsGlobales.SqlCadConexion))
+            {
+                con.Open();
+                using (SqlTransaction tran = con.BeginTransaction(IsolationLevel.Serializable))
+                {
+                    conexionActual = con;
+                    transaccionActual = tran;
+                    try
+                    {
+                        accion(); // si falla, al salir del using se deshace todo
+                        if (confirmar)
+                        {
+                            tran.Commit();
+                        }
+                    }
+                    finally
+                    {
+                        conexionActual = null;
+                        transaccionActual = null;
+                    }
+                }
+            }
+        }
+
         // Ejecuta una consulta y devuelve las filas. La conexión se cierra siempre, aunque haya un error.
         public static DataTable GetSql(string sql, params SqlParameter[] parametros)
         {
-            using (SqlConnection con = new SqlConnection(clsGlobales.SqlCadConexion))
-            using (SqlCommand cmd = new SqlCommand(sql, con))
+            using (SqlConnection propia = conexionActual == null ? new SqlConnection(clsGlobales.SqlCadConexion) : null)
+            using (SqlCommand cmd = new SqlCommand(sql, propia ?? conexionActual, transaccionActual))
             using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
             {
                 cmd.Parameters.AddRange(parametros);
@@ -37,13 +76,22 @@ namespace Agropecuaria
         // Ejecuta un insert, update o delete
         public static void Ejecutar(string sql, params SqlParameter[] parametros)
         {
-            using (SqlConnection con = new SqlConnection(clsGlobales.SqlCadConexion))
-            using (SqlCommand cmd = new SqlCommand(sql, con))
+            using (SqlConnection propia = conexionActual == null ? new SqlConnection(clsGlobales.SqlCadConexion) : null)
+            using (SqlCommand cmd = new SqlCommand(sql, propia ?? conexionActual, transaccionActual))
             {
                 cmd.Parameters.AddRange(parametros);
-                con.Open();
+                if (propia != null)
+                {
+                    propia.Open();
+                }
                 cmd.ExecuteNonQuery();
             }
+        }
+
+        // Ejecuta un insert y devuelve el código que le asignó la base
+        public static int Insertar(string sql, params SqlParameter[] parametros)
+        {
+            return Convert.ToInt32(GetSql("set nocount on; " + sql + "; select SCOPE_IDENTITY();", parametros).Rows[0][0]);
         }
 
         // Ejecuta una acción y, si falla, muestra un mensaje claro. Devuelve true si salió bien.
@@ -57,6 +105,11 @@ namespace Agropecuaria
             catch (SqlException ex)
             {
                 Avisar(MensajeDeError(ex));
+                return false;
+            }
+            catch (clsAvisoException ex)
+            {
+                Avisar(ex.Message);
                 return false;
             }
         }
@@ -73,7 +126,7 @@ namespace Agropecuaria
                             : "Algún dato no es válido (un importe negativo, horas fuera de rango o un código inexistente).";
                     case 2601:
                     case 2627:
-                        return "Ya existe un registro con esos datos (legajo, DNI, la misma jornada en el mismo campo o una falta el mismo día).";
+                        return "Ya existe un registro con esos datos (legajo, DNI, nombre de campo o de puesto, la misma jornada en el mismo campo o una falta el mismo día).";
                     case 515:
                         return "Falta completar un dato obligatorio.";
                     case 8152:
@@ -92,6 +145,12 @@ namespace Agropecuaria
         public static void Avisar(string mensaje)
         {
             MessageBox.Show(mensaje, "AVISO", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        // Pregunta de sí o no. La respuesta por defecto es No.
+        public static bool Confirmar(string pregunta)
+        {
+            return MessageBox.Show(pregunta, "CONFIRMAR", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
         #endregion
 
@@ -113,21 +172,68 @@ namespace Agropecuaria
             return texto.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
         }
 
-        // Lee un número escrito por el usuario, con coma o punto decimal. Vacío equivale a 0.
-        public static bool LeerDecimal(string texto, string campo, out decimal valor)
+        // Los importes se muestran siempre con separador de miles y dos decimales: 1.500,00
+        public static string Mostrar(decimal importe)
+        {
+            return importe.ToString("N2", Argentina);
+        }
+
+        public static readonly CultureInfo Argentina = CultureInfo.GetCultureInfo("es-AR");
+
+        // Interpreta un número como se escribe en Argentina: punto para los miles y coma para los decimales.
+        // "1.500" es mil quinientos. Un punto seguido de una o dos cifras ("1500.50") se toma como decimal,
+        // porque no puede ser un separador de miles. Todo lo dudoso se rechaza. Vacío equivale a 0.
+        public static bool InterpretarDecimal(string texto, out decimal valor)
         {
             valor = 0;
-            texto = texto.Trim();
+            texto = (texto ?? "").Trim();
             if (texto == "")
             {
                 return true;
             }
-            if (decimal.TryParse(texto.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor))
+            if (Regex.IsMatch(texto, @"^-?([0-9]{1,3}(\.[0-9]{3})+|[0-9]+)(,[0-9]{1,2})?$"))
             {
-                return true;
+                texto = texto.Replace(".", "").Replace(',', '.');
             }
-            Avisar("El valor de " + campo + " no es un número válido. Escríbalo sin separador de miles, por ejemplo 1500,50.");
-            return false;
+            else if (!Regex.IsMatch(texto, @"^-?[0-9]+\.[0-9]{1,2}$"))
+            {
+                return false;
+            }
+            return decimal.TryParse(texto, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out valor)
+                && Math.Abs(valor) < 1000000000000m;
+        }
+
+        // Lee un número escrito por el usuario y avisa si no es válido
+        public static bool LeerDecimal(string texto, string campo, out decimal valor, bool admiteNegativo = false)
+        {
+            if (!InterpretarDecimal(texto, out valor))
+            {
+                Avisar("El valor de " + campo + " no es un número válido. Escríbalo, por ejemplo, 1.500,50 o 1500,50.");
+                return false;
+            }
+            if (valor < 0 && !admiteNegativo)
+            {
+                Avisar("El valor de " + campo + " no puede ser negativo.");
+                return false;
+            }
+            return true;
+        }
+        #endregion
+
+        #region Grillas
+        // Muestra importes con separador de miles, alineados a la derecha
+        public static void FormatoImportes(DataGridView grilla, params string[] columnas)
+        {
+            foreach (string columna in columnas)
+            {
+                grilla.Columns[columna].DefaultCellStyle.Format = "N2";
+                grilla.Columns[columna].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+        }
+
+        public static void AgregarColumna(DataGridView grilla, string dato, string titulo, int ancho)
+        {
+            grilla.Columns.Add(new DataGridViewTextBoxColumn { Name = dato, DataPropertyName = dato, HeaderText = titulo, Width = ancho, ReadOnly = true });
         }
         #endregion
 
@@ -140,6 +246,12 @@ namespace Agropecuaria
             { "CAMPO", "select COD_CAMPO, NOMBRE from CAMPO order by NOMBRE" },
             { "PUESTO_TRABAJO", "select COD_PUESTO, NOMBRE_PUESTO from PUESTO_TRABAJO order by NOMBRE_PUESTO" }
         };
+
+        // Agrega los años que falten hasta el indicado, para poder asignarles extras o descuentos
+        public static void AsegurarAño(int año)
+        {
+            Ejecutar("insert into AÑOS (AÑOS) select @anio where not exists (select 1 from AÑOS where AÑOS = @anio)", Par("@anio", año));
+        }
 
         public static void CargarCombo(ComboBox myCombo, string strTabla, string strMiembro, string strValor)
         {

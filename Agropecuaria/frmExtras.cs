@@ -112,6 +112,8 @@ namespace Agropecuaria
                     txtNafta.Enabled = true;
                     txtViatico.Enabled = true;
                     txtPulverizadora.Enabled = true;
+                    txtAjuste.Enabled = true;
+                    txtDetalle.Enabled = true;
                     dtpFecha.Enabled = true;
                     txtEmpleado.Enabled = false;
                     break;
@@ -125,6 +127,8 @@ namespace Agropecuaria
                     cboPeriodo.Enabled = false;
                     txtNafta.Enabled = false;
                     txtPulverizadora.Enabled = false;
+                    txtAjuste.Enabled = false;
+                    txtDetalle.Enabled = false;
                     txtViatico.Enabled = false;
                     dtpFecha.Enabled = false;
                     txtEmpleado.Enabled = false;
@@ -140,6 +144,8 @@ namespace Agropecuaria
                     txtNafta.Enabled = false;
                     txtViatico.Enabled = false;
                     txtPulverizadora.Enabled = false;
+                    txtAjuste.Enabled = false;
+                    txtDetalle.Enabled = false;
                     dtpFecha.Enabled = false;
                     txtEmpleado.Enabled = false;
                     break;
@@ -168,6 +174,8 @@ namespace Agropecuaria
             myExtra.VIATICO = clsMetodos.Importe(celdas["VIATICO"].Value);
             myExtra.NAFTA = clsMetodos.Importe(celdas["NAFTA"].Value);
             myExtra.PULVERIZADORA = clsMetodos.Importe(celdas["PULVERIZADORA"].Value);
+            myExtra.AJUSTE = clsMetodos.Importe(celdas["AJUSTE"].Value);
+            myExtra.DETALLE = Convert.ToString(celdas["DETALLE"].Value);
             myExtra.COD_EMPLEADOS = Convert.ToInt32(celdas["COD_EMPLEADOS"].Value);
             myExtra.FECHA = Convert.ToDateTime(celdas["FECHA"].Value);
             myExtra.COD_AÑOS = Convert.ToInt32(celdas["COD_AÑOS"].Value);
@@ -182,9 +190,11 @@ namespace Agropecuaria
         {
             // Paso los datos de las propiedades del objeto a sus correspondientes controles
             txtEmpleado.Text = clsGlobales.EmpleadoPublico.APELLIDO + ", " + clsGlobales.EmpleadoPublico.NOMBRE;
-            txtViatico.Text = myExtra.VIATICO.ToString();
-            txtNafta.Text = myExtra.NAFTA.ToString();
-            txtPulverizadora.Text = myExtra.PULVERIZADORA.ToString();
+            txtViatico.Text = clsMetodos.Mostrar(myExtra.VIATICO);
+            txtNafta.Text = clsMetodos.Mostrar(myExtra.NAFTA);
+            txtPulverizadora.Text = clsMetodos.Mostrar(myExtra.PULVERIZADORA);
+            txtAjuste.Text = clsMetodos.Mostrar(myExtra.AJUSTE);
+            txtDetalle.Text = myExtra.DETALLE;
             cboMes.SelectedValue = myExtra.COD_MESES;
             cboAños.SelectedValue = myExtra.COD_AÑOS;
             dtpFecha.Value = myExtra.FECHA;
@@ -197,22 +207,38 @@ namespace Agropecuaria
         // Devuelve false si falta algún dato o no es válido
         private bool ControlesObjeto()
         {
-            decimal viatico, nafta, pulverizadora;
+            decimal viatico, nafta, pulverizadora, ajuste;
             if (!clsMetodos.LeerDecimal(txtViatico.Text, "viático", out viatico)
                 || !clsMetodos.LeerDecimal(txtNafta.Text, "nafta", out nafta)
-                || !clsMetodos.LeerDecimal(txtPulverizadora.Text, "pulverizadora", out pulverizadora)) return false;
+                || !clsMetodos.LeerDecimal(txtPulverizadora.Text, "pulverizadora", out pulverizadora)
+                || !clsMetodos.LeerDecimal(txtAjuste.Text, "ajuste", out ajuste, true)) return false;
+            if (viatico + nafta + pulverizadora == 0 && ajuste == 0)
+            {
+                clsMetodos.Avisar("Escriba al menos un importe.");
+                return false;
+            }
+            if (ajuste != 0 && txtDetalle.Text.Trim() == "")
+            {
+                clsMetodos.Avisar("Explique el ajuste en el detalle, por ejemplo: jornada omitida el 12/11.");
+                txtDetalle.Focus();
+                return false;
+            }
             if (cboMes.SelectedValue == null || cboAños.SelectedValue == null || cboPeriodo.SelectedValue == null)
             {
                 clsMetodos.Avisar("Elija el año, el mes y el período en que se paga.");
                 return false;
             }
+            if (!clsPeriodo.ConfirmarFecha(dtpFecha.Value.Date, int.Parse(cboAños.Text), clsMetodos.Entero(cboMes.SelectedValue), clsMetodos.Entero(cboPeriodo.SelectedValue))) return false;
             if (myEstado == "A")
             {
+                myExtra.COD_EXTRAS = 0;
                 myExtra.COD_EMPLEADOS = clsGlobales.EmpleadoPublico.COD_EMPLEADOS;
             }
             myExtra.VIATICO = viatico;
             myExtra.NAFTA = nafta;
             myExtra.PULVERIZADORA = pulverizadora;
+            myExtra.AJUSTE = ajuste;
+            myExtra.DETALLE = txtDetalle.Text.Trim();
             myExtra.COD_MESES = Convert.ToInt32(cboMes.SelectedValue);
             myExtra.COD_AÑOS = Convert.ToInt32(cboAños.SelectedValue);
             myExtra.PERIODO = Convert.ToInt32(cboPeriodo.SelectedValue);
@@ -228,6 +254,8 @@ namespace Agropecuaria
             txtViatico.Text = "0,00";
             txtNafta.Text = "0,00";
             txtPulverizadora.Text = "0,00";
+            txtAjuste.Text = "0,00";
+            txtDetalle.Text = "";
             dtpFecha.Value = DateTime.Today;
             ProponerPeriodo();
         }
@@ -299,32 +327,12 @@ namespace Agropecuaria
 
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (myEstado != "B")
-            {
-                // Paso los datos de los controles al objeto
-                if (!ControlesObjeto()) return;
-                string sql = myEstado == "A"
-                    ? "insert into EXTRAS (VIATICO, NAFTA, PULVERIZADORA, FECHA, COD_AÑOS, COD_MESES, PERIODO, COD_EMPLEADOS) values (@viatico, @nafta, @pulverizadora, @fecha, @anio, @mes, @periodo, @emp)"
-                    : "update EXTRAS set VIATICO = @viatico, NAFTA = @nafta, PULVERIZADORA = @pulverizadora, FECHA = @fecha, COD_AÑOS = @anio, COD_MESES = @mes, PERIODO = @periodo, COD_EMPLEADOS = @emp where COD_EXTRAS = @cod";
-                if (!clsMetodos.Intentar(() => clsMetodos.Ejecutar(sql,
-                    clsMetodos.Par("@viatico", myExtra.VIATICO),
-                    clsMetodos.Par("@nafta", myExtra.NAFTA),
-                    clsMetodos.Par("@pulverizadora", myExtra.PULVERIZADORA),
-                    clsMetodos.Par("@fecha", myExtra.FECHA),
-                    clsMetodos.Par("@anio", myExtra.COD_AÑOS),
-                    clsMetodos.Par("@mes", myExtra.COD_MESES),
-                    clsMetodos.Par("@periodo", myExtra.PERIODO),
-                    clsMetodos.Par("@emp", myExtra.COD_EMPLEADOS),
-                    clsMetodos.Par("@cod", myExtra.COD_EXTRAS)))) return;
-            }
+            // Paso los datos de los controles al objeto
+            if (!ControlesObjeto() || !clsMetodos.Intentar(() => myExtra.Guardar())) return;
             int codigo = myExtra.COD_EXTRAS;
-            bool alta = myEstado == "A";
-            // Recargo los datos a la grilla para que se vean los cambios
+            // Recargo los datos a la grilla para que se vean los cambios y me posiciono en el registro
             CargarGrilla();
-            if (!alta)
-            {
-                ReposicionarById(codigo);
-            }
+            ReposicionarById(codigo);
             // Cambio el estado de la variable de control
             myEstado = "C";
             // Activo los botones y habilito los controles
@@ -350,9 +358,14 @@ namespace Agropecuaria
         {
             txtEmpleado.Text = clsGlobales.EmpleadoPublico.APELLIDO + ", " + clsGlobales.EmpleadoPublico.NOMBRE;
 
-            // Cargo el combobox del tipo de plantas
             clsMetodos.CargarCombo(cboMes, "MESES", "MES", "COD_MESES");
             clsMetodos.CargarCombo(cboAños, "AÑOS", "AÑOS", "COD_AÑOS");
+            // La pantalla es de un solo empleado: su nombre ya se ve a la derecha
+            dgvExtra.Columns["APELLIDO"].Visible = false;
+            dgvExtra.Columns["NOMBRE"].Visible = false;
+            clsMetodos.AgregarColumna(dgvExtra, "AJUSTE", "AJUSTE", 80);
+            clsMetodos.AgregarColumna(dgvExtra, "DETALLE", "DETALLE", 160);
+            clsMetodos.FormatoImportes(dgvExtra, "VIATICO", "NAFTA", "PULVERIZADORA", "AJUSTE");
             // Cargo los datos en la grilla
             CargarGrilla();
             // Establezco mi estado en espera

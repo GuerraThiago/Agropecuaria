@@ -29,6 +29,17 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.lblAvisos = new System.Windows.Forms.Label();
+            this.lblEstado = new System.Windows.Forms.Label();
+            this.txtSaldoSiguiente = new System.Windows.Forms.TextBox();
+            this.lblSaldoSiguiente = new System.Windows.Forms.Label();
+            this.txtSaldoAnterior = new System.Windows.Forms.TextBox();
+            this.lblSaldoAnterior = new System.Windows.Forms.Label();
+            this.btnAnular = new System.Windows.Forms.Button();
+            this.btnPagar = new System.Windows.Forms.Button();
+            this.btnCerrarTodos = new System.Windows.Forms.Button();
+            this.btnCerrar = new System.Windows.Forms.Button();
+            this.btnExcel = new System.Windows.Forms.Button();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -290,11 +301,16 @@
             // pan
             // 
             this.pan.BackColor = System.Drawing.SystemColors.WindowFrame;
+            this.pan.Controls.Add(this.btnAnular);
+            this.pan.Controls.Add(this.btnPagar);
+            this.pan.Controls.Add(this.btnCerrarTodos);
+            this.pan.Controls.Add(this.btnCerrar);
+            this.pan.Controls.Add(this.btnExcel);
             this.pan.Controls.Add(this.btnImprimirTodo);
             this.pan.Controls.Add(this.btnImprimir);
             this.pan.Controls.Add(this.btnSalir);
             this.pan.Controls.Add(this.btnBuscar);
-            this.pan.Location = new System.Drawing.Point(2, 520);
+            this.pan.Location = new System.Drawing.Point(2, 570);
             this.pan.Name = "pan";
             this.pan.Size = new System.Drawing.Size(1345, 66);
             this.pan.TabIndex = 2;
@@ -302,10 +318,13 @@
             // btnImprimirTodo
             // 
             this.btnImprimirTodo.Image = global::Agropecuaria.Properties.Resources.printer;
-            this.btnImprimirTodo.Location = new System.Drawing.Point(174, 10);
+            this.btnImprimirTodo.Location = new System.Drawing.Point(231, 10);
+            this.btnImprimirTodo.Text = "IMPRIMIR TODOS";
+            this.btnImprimirTodo.BackColor = System.Drawing.Color.White;
+            this.btnImprimirTodo.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnImprimirTodo.Name = "btnImprimirTodo";
             this.btnImprimirTodo.Click += new System.EventHandler(this.btnImprimirTodo_Click);
-            this.btnImprimirTodo.Size = new System.Drawing.Size(75, 46);
+            this.btnImprimirTodo.Size = new System.Drawing.Size(140, 46);
             this.btnImprimirTodo.TabIndex = 20;
             this.toolTip3.SetToolTip(this.btnImprimirTodo, "Imprimir Todo");
             this.btnImprimirTodo.UseVisualStyleBackColor = true;
@@ -313,10 +332,13 @@
             // btnImprimir
             // 
             this.btnImprimir.Image = global::Agropecuaria.Properties.Resources.printer;
-            this.btnImprimir.Location = new System.Drawing.Point(265, 10);
+            this.btnImprimir.Location = new System.Drawing.Point(110, 10);
+            this.btnImprimir.Text = "IMPRIMIR";
+            this.btnImprimir.BackColor = System.Drawing.Color.White;
+            this.btnImprimir.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnImprimir.Name = "btnImprimir";
             this.btnImprimir.Click += new System.EventHandler(this.btnImprimir_Click);
-            this.btnImprimir.Size = new System.Drawing.Size(73, 46);
+            this.btnImprimir.Size = new System.Drawing.Size(115, 46);
             this.btnImprimir.TabIndex = 19;
             this.toolTip3.SetToolTip(this.btnImprimir, "Imprimir el empleado elegido");
             this.btnImprimir.UseVisualStyleBackColor = true;
@@ -324,7 +346,7 @@
             // btnSalir
             // 
             this.btnSalir.Image = global::Agropecuaria.Properties.Resources.Salir;
-            this.btnSalir.Location = new System.Drawing.Point(970, 10);
+            this.btnSalir.Location = new System.Drawing.Point(1095, 10);
             this.btnSalir.Name = "btnSalir";
             this.btnSalir.Size = new System.Drawing.Size(72, 46);
             this.btnSalir.TabIndex = 7;
@@ -444,7 +466,7 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(60, 13);
             this.label2.TabIndex = 13;
-            this.label2.Text = "Adelantos :";
+            this.label2.Text = "Descuentos :";
             // 
             // label3
             // 
@@ -939,12 +961,114 @@
             this.lblPresentismo.Location = new System.Drawing.Point(624, 461);
             this.lblPresentismo.Name = "lblPresentismo";
             // 
+            // btnExcel
+            // 
+            this.btnExcel.Location = new System.Drawing.Point(377, 10);
+            this.btnExcel.Name = "btnExcel";
+            this.btnExcel.Size = new System.Drawing.Size(80, 46);
+            this.btnExcel.Text = "EXCEL";
+            this.btnExcel.UseVisualStyleBackColor = true;
+            this.btnExcel.BackColor = System.Drawing.Color.White;
+            this.btnExcel.Click += new System.EventHandler(this.btnExcel_Click);
+            // 
+            // btnCerrar
+            // 
+            this.btnCerrar.Location = new System.Drawing.Point(500, 10);
+            this.btnCerrar.Name = "btnCerrar";
+            this.btnCerrar.Size = new System.Drawing.Size(85, 46);
+            this.btnCerrar.Text = "CERRAR";
+            this.btnCerrar.UseVisualStyleBackColor = true;
+            this.btnCerrar.BackColor = System.Drawing.Color.White;
+            this.btnCerrar.Click += new System.EventHandler(this.btnCerrar_Click);
+            // 
+            // btnCerrarTodos
+            // 
+            this.btnCerrarTodos.Location = new System.Drawing.Point(591, 10);
+            this.btnCerrarTodos.Name = "btnCerrarTodos";
+            this.btnCerrarTodos.Size = new System.Drawing.Size(120, 46);
+            this.btnCerrarTodos.Text = "CERRAR TODOS";
+            this.btnCerrarTodos.UseVisualStyleBackColor = true;
+            this.btnCerrarTodos.BackColor = System.Drawing.Color.White;
+            this.btnCerrarTodos.Click += new System.EventHandler(this.btnCerrarTodos_Click);
+            // 
+            // btnPagar
+            // 
+            this.btnPagar.Location = new System.Drawing.Point(717, 10);
+            this.btnPagar.Name = "btnPagar";
+            this.btnPagar.Size = new System.Drawing.Size(140, 46);
+            this.btnPagar.Text = "MARCAR PAGADA";
+            this.btnPagar.UseVisualStyleBackColor = true;
+            this.btnPagar.BackColor = System.Drawing.Color.White;
+            this.btnPagar.Click += new System.EventHandler(this.btnPagar_Click);
+            // 
+            // btnAnular
+            // 
+            this.btnAnular.Location = new System.Drawing.Point(863, 10);
+            this.btnAnular.Name = "btnAnular";
+            this.btnAnular.Size = new System.Drawing.Size(85, 46);
+            this.btnAnular.Text = "ANULAR";
+            this.btnAnular.UseVisualStyleBackColor = true;
+            this.btnAnular.BackColor = System.Drawing.Color.White;
+            this.btnAnular.Click += new System.EventHandler(this.btnAnular_Click);
+            // 
+            // lblSaldoAnterior
+            // 
+            this.lblSaldoAnterior.Location = new System.Drawing.Point(193, 512);
+            this.lblSaldoAnterior.Name = "lblSaldoAnterior";
+            this.lblSaldoAnterior.AutoSize = true;
+            this.lblSaldoAnterior.Text = "Saldo ant. :";
+            // 
+            // txtSaldoAnterior
+            // 
+            this.txtSaldoAnterior.Location = new System.Drawing.Point(257, 509);
+            this.txtSaldoAnterior.Name = "txtSaldoAnterior";
+            this.txtSaldoAnterior.Size = new System.Drawing.Size(119, 20);
+            this.txtSaldoAnterior.Enabled = false;
+            this.txtSaldoAnterior.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            // 
+            // lblSaldoSiguiente
+            // 
+            this.lblSaldoSiguiente.Location = new System.Drawing.Point(385, 512);
+            this.lblSaldoSiguiente.Name = "lblSaldoSiguiente";
+            this.lblSaldoSiguiente.AutoSize = true;
+            this.lblSaldoSiguiente.Text = "Pasa al sig. :";
+            // 
+            // txtSaldoSiguiente
+            // 
+            this.txtSaldoSiguiente.Location = new System.Drawing.Point(468, 509);
+            this.txtSaldoSiguiente.Name = "txtSaldoSiguiente";
+            this.txtSaldoSiguiente.Size = new System.Drawing.Size(119, 20);
+            this.txtSaldoSiguiente.Enabled = false;
+            this.txtSaldoSiguiente.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            // 
+            // lblEstado
+            // 
+            this.lblEstado.Location = new System.Drawing.Point(24, 235);
+            this.lblEstado.Name = "lblEstado";
+            this.lblEstado.Size = new System.Drawing.Size(155, 46);
+            this.lblEstado.Text = "";
+            this.lblEstado.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold);
+            // 
+            // lblAvisos
+            // 
+            this.lblAvisos.Location = new System.Drawing.Point(624, 508);
+            this.lblAvisos.Name = "lblAvisos";
+            this.lblAvisos.Size = new System.Drawing.Size(560, 58);
+            this.lblAvisos.Text = "";
+            this.lblAvisos.ForeColor = System.Drawing.Color.DarkRed;
+            // 
             // frmLiquidacionSueldo
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(1190, 582);
+            this.ClientSize = new System.Drawing.Size(1190, 632);
+            this.Controls.Add(this.lblAvisos);
+            this.Controls.Add(this.lblEstado);
+            this.Controls.Add(this.txtSaldoSiguiente);
+            this.Controls.Add(this.lblSaldoSiguiente);
+            this.Controls.Add(this.txtSaldoAnterior);
+            this.Controls.Add(this.lblSaldoAnterior);
             this.Controls.Add(this.lblPeriodo);
             this.Controls.Add(this.lblPresentismo);
             this.Controls.Add(this.dgvRegistroHoras);
@@ -1069,5 +1193,16 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn VIATICO;
         private System.Windows.Forms.DataGridViewTextBoxColumn NAFTA;
         private System.Windows.Forms.DataGridViewTextBoxColumn PULVERIZADORA;
+        private System.Windows.Forms.Button btnExcel;
+        private System.Windows.Forms.Button btnCerrar;
+        private System.Windows.Forms.Button btnCerrarTodos;
+        private System.Windows.Forms.Button btnPagar;
+        private System.Windows.Forms.Button btnAnular;
+        private System.Windows.Forms.Label lblSaldoAnterior;
+        private System.Windows.Forms.TextBox txtSaldoAnterior;
+        private System.Windows.Forms.Label lblSaldoSiguiente;
+        private System.Windows.Forms.TextBox txtSaldoSiguiente;
+        private System.Windows.Forms.Label lblEstado;
+        private System.Windows.Forms.Label lblAvisos;
     }
 }

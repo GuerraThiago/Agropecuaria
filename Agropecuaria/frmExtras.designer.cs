@@ -29,6 +29,10 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.txtDetalle = new System.Windows.Forms.TextBox();
+            this.lblDetalle = new System.Windows.Forms.Label();
+            this.txtAjuste = new System.Windows.Forms.TextBox();
+            this.lblAjuste = new System.Windows.Forms.Label();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -90,7 +94,7 @@
             this.pan.Controls.Add(this.btnCancelar);
             this.pan.Controls.Add(this.btnSalir);
             this.pan.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pan.Location = new System.Drawing.Point(0, 268);
+            this.pan.Location = new System.Drawing.Point(0, 298);
             this.pan.Name = "pan";
             this.pan.Size = new System.Drawing.Size(1033, 61);
             this.pan.TabIndex = 6;
@@ -431,12 +435,43 @@
             this.cboPeriodo.Name = "cboPeriodo";
             this.cboPeriodo.Size = new System.Drawing.Size(96, 21);
             // 
+            // lblAjuste
+            // 
+            this.lblAjuste.Location = new System.Drawing.Point(844, 234);
+            this.lblAjuste.Name = "lblAjuste";
+            this.lblAjuste.AutoSize = true;
+            this.lblAjuste.Text = "AJUSTE (+/-)";
+            // 
+            // txtAjuste
+            // 
+            this.txtAjuste.Location = new System.Drawing.Point(925, 231);
+            this.txtAjuste.Name = "txtAjuste";
+            this.txtAjuste.Size = new System.Drawing.Size(96, 20);
+            // 
+            // lblDetalle
+            // 
+            this.lblDetalle.Location = new System.Drawing.Point(844, 262);
+            this.lblDetalle.Name = "lblDetalle";
+            this.lblDetalle.AutoSize = true;
+            this.lblDetalle.Text = "DETALLE";
+            // 
+            // txtDetalle
+            // 
+            this.txtDetalle.Location = new System.Drawing.Point(925, 259);
+            this.txtDetalle.Name = "txtDetalle";
+            this.txtDetalle.Size = new System.Drawing.Size(96, 20);
+            this.txtDetalle.MaxLength = 100;
+            // 
             // frmExtras
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(1033, 329);
+            this.ClientSize = new System.Drawing.Size(1033, 359);
+            this.Controls.Add(this.txtDetalle);
+            this.Controls.Add(this.lblDetalle);
+            this.Controls.Add(this.txtAjuste);
+            this.Controls.Add(this.lblAjuste);
             this.Controls.Add(this.lblPeriodo);
             this.Controls.Add(this.cboPeriodo);
             this.Controls.Add(this.label6);
@@ -511,5 +546,9 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn VIATICO;
         private System.Windows.Forms.DataGridViewTextBoxColumn NAFTA;
         private System.Windows.Forms.DataGridViewTextBoxColumn PULVERIZADORA;
+        private System.Windows.Forms.Label lblAjuste;
+        private System.Windows.Forms.TextBox txtAjuste;
+        private System.Windows.Forms.Label lblDetalle;
+        private System.Windows.Forms.TextBox txtDetalle;
     }
 }

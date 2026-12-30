@@ -15,10 +15,12 @@ namespace Agropecuaria
         public frmEmpleados()
         {
             InitializeComponent();
+            titulo = this.Text;
         }
 
 
         #region Variables del formulario
+        readonly string titulo;
         // Variable que me permite saber en que botón hizo click del usuario
         string myEstado = "";
         // Objeto de la clase Empleado
@@ -145,6 +147,9 @@ namespace Agropecuaria
                     cboPuesto.Enabled = true;
                     cboCampo.Enabled = true;
                     cboFormaCobro.Enabled = true;
+                    dtpIngreso.Enabled = true;
+                    dtpBaja.Enabled = true;
+                    chkInactivos.Enabled = false;
                     break;
                 // Si el usuario está buscando
                 case "B":
@@ -161,6 +166,9 @@ namespace Agropecuaria
                     cboPuesto.Enabled = false;
                     cboCampo.Enabled = false;
                     cboFormaCobro.Enabled = false;
+                    dtpIngreso.Enabled = false;
+                    dtpBaja.Enabled = false;
+                    chkInactivos.Enabled = true;
                     break;
                 // Si el usuario no hace nada
                 case "C":
@@ -177,6 +185,9 @@ namespace Agropecuaria
                     cboPuesto.Enabled = false;
                     cboCampo.Enabled = false;
                     cboFormaCobro.Enabled = false;
+                    dtpIngreso.Enabled = false;
+                    dtpBaja.Enabled = false;
+                    chkInactivos.Enabled = true;
                     break;
             }
         }
@@ -185,16 +196,30 @@ namespace Agropecuaria
         #region Método que carga la grilla
         private void CargarGrilla()
         {
-            // Armo la consulta
-            string sMyCad = "select * from Vista_Empleados order by APELLIDO";
-            // Ejecuto la consulta y almaceno la respuesta en un datatable
-            DataTable myDt = clsMetodos.GetSql(sMyCad);
+            this.Text = titulo;
+            DataTable myDt = BuscarEmpleados("");
             // Evito que se generen columnas en la grilla que no necesito ver
             dgvEmpleados.AutoGenerateColumns = false;
             // Asigno el datatable con los datos a la grilla
             dgvEmpleados.DataSource = myDt;
         }
         #endregion
+
+        // Los dados de baja solo se listan si se pide verlos
+        private DataTable BuscarEmpleados(string apellido)
+        {
+            return clsMetodos.GetSql(
+                "select * from Vista_Empleados where APELLIDO like @apellido and (@todos = 1 or FECHA_BAJA is null or FECHA_BAJA >= @hoy) order by APELLIDO, NOMBRE",
+                clsMetodos.Par("@apellido", clsMetodos.EmpiezaCon(apellido)),
+                clsMetodos.Par("@todos", chkInactivos.Checked),
+                clsMetodos.Par("@hoy", DateTime.Today));
+        }
+
+        private void chkInactivos_CheckedChanged(object sender, EventArgs e)
+        {
+            CargarGrilla();
+            ActivarBotones();
+        }
 
         #region Método que pasa los datos de la grilla al objeto
         private void GrillaObjeto()
@@ -217,9 +242,16 @@ namespace Agropecuaria
             cboPuesto.SelectedValue = myEmpleado.COD_PUESTO;
             cboCampo.SelectedValue = myEmpleado.COD_CAMPO;
             cboFormaCobro.SelectedValue = myEmpleado.FORMA_COBRO ?? "Q";
-            
+            MostrarFechas(myEmpleado.COD_EMPLEADOS == 0 ? DateTime.Today : myEmpleado.FECHA_INGRESO, myEmpleado.FECHA_BAJA);
         }
         #endregion
+
+        private void MostrarFechas(DateTime ingreso, DateTime? baja)
+        {
+            dtpIngreso.Value = ingreso;
+            dtpBaja.Value = baja ?? DateTime.Today;
+            dtpBaja.Checked = baja.HasValue;
+        }
 
         #region Método que limpia los controles
         private void LimpiarControles()
@@ -234,7 +266,7 @@ namespace Agropecuaria
             cboPuesto.SelectedIndex = -1;
             cboCampo.SelectedIndex = -1;
             cboFormaCobro.SelectedValue = "Q";
-            
+            MostrarFechas(DateTime.Today, null);
         }
         #endregion
 
@@ -255,6 +287,22 @@ namespace Agropecuaria
                 return false;
             }
 
+            DateTime? baja = dtpBaja.Checked ? dtpBaja.Value.Date : (DateTime?)null;
+            if (baja < dtpIngreso.Value.Date)
+            {
+                clsMetodos.Avisar("La fecha de baja no puede ser anterior a la de ingreso.");
+                return false;
+            }
+            if (baja.HasValue && !myEmpleado.FECHA_BAJA.HasValue && myEstado == "M" && !ConfirmarBaja()) return false;
+
+            string forma = Convert.ToString(cboFormaCobro.SelectedValue);
+            myEmpleado.CORREGIR_FORMA_COBRO = myEstado == "M" && forma != myEmpleado.FORMA_COBRO
+                && clsMetodos.Confirmar("Cambió la forma de cobro. ¿Es para corregir un error de carga?\n\n"
+                    + "Sí: rige desde este mes y se reasignan los extras y adelantos del mes, si todavía no hay nada cerrado.\n"
+                    + "No: si este mes ya tiene movimientos, rige desde el mes próximo.");
+
+            myEmpleado.FECHA_INGRESO = dtpIngreso.Value.Date;
+            myEmpleado.FECHA_BAJA = baja;
             myEmpleado.NOMBRE = txtNombre.Text.Trim();
             myEmpleado.APELLIDO = txtApellido.Text.Trim();
             myEmpleado.TELEFONO = txtTelefono.Text.Trim();
@@ -263,11 +311,23 @@ namespace Agropecuaria
             myEmpleado.DIRECCION = txtDireccion.Text.Trim();
             myEmpleado.COD_PUESTO = clsMetodos.Entero(cboPuesto.SelectedValue);
             myEmpleado.COD_CAMPO = clsMetodos.Entero(cboCampo.SelectedValue);
-            myEmpleado.FORMA_COBRO = Convert.ToString(cboFormaCobro.SelectedValue);
+            myEmpleado.FORMA_COBRO = forma;
             return true;
         }
 
         #endregion
+
+        // Avisa si al empleado le quedan descuentos pendientes antes de darlo de baja
+        private bool ConfirmarBaja()
+        {
+            decimal pendiente = clsMetodos.Importe(clsMetodos.GetSql(
+                "select isnull((select sum(PRESTAMOS + ADELANTOS + TRANSFERENCIA) from Vista_Descuentos d where COD_EMPLEADOS = @emp"
+                + "   and dbo.fn_PeriodoCerrado(COD_EMPLEADOS, AÑOS, COD_MESES, PERIODO) = 0), 0)"
+                + " + isnull((select top (1) SALDO_SIGUIENTE from LIQUIDACION where COD_EMPLEADOS = @emp and ESTADO in ('C', 'P') order by DESDE desc), 0)",
+                clsMetodos.Par("@emp", myEmpleado.COD_EMPLEADOS)).Rows[0][0]);
+            return clsMetodos.Confirmar("¿Dar de baja a " + myEmpleado.APELLIDO + ", " + myEmpleado.NOMBRE + "? Su historial se conserva."
+                + (pendiente > 0 ? "\n\nTodavía tiene descuentos sin liquidar por " + clsMetodos.Mostrar(pendiente) + "." : ""));
+        }
 
         #region Método que selecciona una fila en la grilla dependiendo del 
         private void ReposicionarById(int myId)
@@ -293,7 +353,6 @@ namespace Agropecuaria
         #region Evento Load del formulario
         private void Form1_Load(object sender, EventArgs e)
         {
-            // Cargo el combobok del tipo de plantas
             clsMetodos.CargarCombo(cboPuesto, "PUESTO_TRABAJO", "NOMBRE_PUESTO", "COD_PUESTO");
             clsMetodos.CargarCombo(cboCampo, "CAMPO", "NOMBRE", "COD_CAMPO");
             clsPeriodo.CargarFormasCobro(cboFormaCobro);
@@ -382,7 +441,18 @@ namespace Agropecuaria
             DialogResult myRespuesta = MessageBox.Show("Confirma eliminar el registro seleccionado ? ", "ADVERTENCIA", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (myRespuesta == DialogResult.Yes)
             {
-                clsMetodos.Intentar(() => clsEmpleado.Borrar(myEmpleado.COD_EMPLEADOS));
+                clsMetodos.Intentar(() =>
+                {
+                    int usos = clsMetodos.Entero(clsMetodos.GetSql(
+                        "select (select count(*) from REGISTRO where COD_EMPLEADOS = @emp) + (select count(*) from EXTRAS where COD_EMPLEADOS = @emp)"
+                        + " + (select count(*) from DESCUENTOS where COD_EMPLEADOS = @emp) + (select count(*) from AUSENCIAS where COD_EMPLEADOS = @emp)"
+                        + " + (select count(*) from LIQUIDACION where COD_EMPLEADOS = @emp)", clsMetodos.Par("@emp", myEmpleado.COD_EMPLEADOS)).Rows[0][0]);
+                    if (usos > 0)
+                    {
+                        throw new clsAvisoException("No se puede eliminar porque tiene historial. Para sacarlo de las listas, modifíquelo y marque la fecha de baja.");
+                    }
+                    clsEmpleado.Borrar(myEmpleado.COD_EMPLEADOS);
+                });
                 // Recargo la grilla para que se reflejen los cambios.
                 CargarGrilla();
                 ActivarBotones();
@@ -395,15 +465,22 @@ namespace Agropecuaria
         {
             // A medida que el usuario va escribiendo lo que busca, actualizo la grilla
             dgvEmpleados.AutoGenerateColumns = false;
-            dgvEmpleados.DataSource = clsMetodos.GetSql(
-                "select * from Vista_Empleados where APELLIDO like @apellido order by APELLIDO",
-                clsMetodos.Par("@apellido", clsMetodos.EmpiezaCon(txtApellido_Busqueda.Text)));
+            dgvEmpleados.DataSource = BuscarEmpleados(txtApellido_Busqueda.Text);
         }
         #endregion
 
         #region Evento Click del botón Aceptar
         private void btnAceptar_Click(object sender, EventArgs e)
         {
+            // En una búsqueda, Aceptar deja la lista filtrada. Para volver a verla completa, se pulsa Buscar otra vez.
+            if (myEstado == "B")
+            {
+                myEstado = "C";
+                if (txtApellido_Busqueda.Text != "") this.Text = titulo + " - filtro: " + txtApellido_Busqueda.Text;
+                ActivarBotones();
+                HabilitarControles();
+                return;
+            }
             // Según lo que está haciendo el usuario en la ventana (en que botón hizo click)
             switch (myEstado)
             {

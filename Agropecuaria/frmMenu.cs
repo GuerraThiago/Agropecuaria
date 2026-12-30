@@ -37,24 +37,9 @@ namespace Agropecuaria
             myForm.ShowDialog();
         }
 
-        private void frmMenu_Load(object sender, EventArgs e)
-        {
-
-        }
-        private void ingresarHoraToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            frmRegistroHoras myForm = new frmRegistroHoras();
-            myForm.ShowDialog();
-        }
-
         private void salirToolStripMenuItem_Click_1(object sender, EventArgs e)
         {
             this.Close();
-        }
-
-        private void liquidacionToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
         }
 
         private void liquidarSueldoToolStripMenuItem_Click(object sender, EventArgs e)
@@ -63,16 +48,16 @@ namespace Agropecuaria
             myForm.ShowDialog();
         }
 
-        private void extrasToolStripMenuItem_Click(object sender, EventArgs e)
+        private void planillaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            frmExtras myform = new frmExtras();
-            myform.ShowDialog();
+            frmPlanilla myForm = new frmPlanilla();
+            myForm.ShowDialog();
         }
 
-        private void descuentosToolStripMenuItem_Click(object sender, EventArgs e)
+        private void configuracionToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            frmAdelantos myform = new frmAdelantos();
-            myform.ShowDialog();
+            frmConfiguracion myForm = new frmConfiguracion();
+            myForm.ShowDialog();
         }
     }
 }

@@ -36,7 +36,7 @@ namespace Agropecuaria
 
         private void Importe(string concepto, decimal importe, bool negrita = false, bool raya = false)
         {
-            Agregar(new[] { concepto, importe.ToString("N2") }, new[] { 0.7f, 0.3f }, negrita, raya, true);
+            Agregar(new[] { concepto, clsMetodos.Mostrar(importe) }, new[] { 0.7f, 0.3f }, negrita, raya, true);
         }
 
         #region Recibos
@@ -61,15 +61,17 @@ namespace Agropecuaria
 
             Texto("AGROPECUARIA", true);
             Texto("Comprobante interno de liquidación. No es un recibo legal de sueldo.");
+            Agregar(new[] { liq.Cerrada ? "Comprobante n.º " + liq.Numero : "BORRADOR: los importes pueden cambiar hasta el cierre",
+                liq.Cerrada ? "Emitido el " + liq.FechaEmision.ToString("dd/MM/yyyy HH:mm") : "Calculado el " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") }, dos, true);
             Agregar(new[] { "Empleado: " + emp.APELLIDO + ", " + emp.NOMBRE, "Legajo: " + emp.LEGAJO }, dos, false, true);
-            Agregar(new[] { "Puesto: " + emp.NOMBRE_PUESTO, "Jornal: " + emp.JORNAL.ToString("N2") }, dos);
-            Texto("Período: " + liq.Periodo);
+            Agregar(new[] { "Puesto: " + liq.Puesto, "Jornal: " + liq.Jornal }, dos);
+            Agregar(new[] { "Período: " + liq.Periodo, liq.Estado == "P" ? "Pagado el " + liq.FechaPago.ToString("dd/MM/yyyy") : "" }, dos);
 
             Texto("TRABAJO", true, true);
-            Importe("Jornadas: " + liq.Dias.ToString("0.#") + " días (" + liq.Horas.ToString("0.##") + " horas)", liq.ImporteJornadas);
-            Importe("Horas extra: " + liq.HorasExtras.ToString("0.##") + " (50 % de recargo)", liq.ImporteHorasExtras);
+            Importe("Jornadas: " + liq.Cuenta.Dias.ToString("0.#") + " días (" + liq.Horas.ToString("0.##") + " horas)", liq.Cuenta.ImporteJornadas);
+            Importe("Horas extra: " + liq.Cuenta.HorasExtras.ToString("0.##") + " (50 % de recargo)", liq.Cuenta.ImporteHorasExtras);
             Importe("Subtotal sueldo", liq.Sueldo, true);
-            Importe(liq.PresentismoTexto, liq.Presentismo, true, true);
+            Importe(liq.PresentismoTexto, liq.Cuenta.Presentismo, true, true);
 
             Texto("EXTRAS", true, true);
             foreach (DataRow row in liq.Extras.Rows)
@@ -77,19 +79,28 @@ namespace Agropecuaria
                 Detalle(row, "VIATICO", "Viático");
                 Detalle(row, "NAFTA", "Nafta");
                 Detalle(row, "PULVERIZADORA", "Pulverizadora");
+                Detalle(row, "AJUSTE", "Ajuste (" + row["DETALLE"] + ")");
             }
-            Importe("Subtotal extras", liq.TotalExtras, true);
+            Importe("Subtotal extras", liq.Cuenta.TotalExtras, true);
 
             Texto("DESCUENTOS", true, true);
             foreach (DataRow row in liq.Descuentos.Rows)
             {
                 Detalle(row, "ADELANTOS", "Adelanto");
-                Detalle(row, "PRESTAMOS", "Préstamo");
+                Detalle(row, "PRESTAMOS", row["CUOTA"] == DBNull.Value ? "Préstamo" : "Préstamo, cuota " + row["CUOTA_NOMBRE"]);
                 Detalle(row, "TRANSFERENCIA", "Transferencia");
             }
-            Importe("Subtotal descuentos", liq.TotalDescuentos, true);
+            if (liq.Cuenta.SaldoAnterior > 0)
+            {
+                Importe("Saldo del período anterior", liq.Cuenta.SaldoAnterior);
+            }
+            Importe("Subtotal descuentos", liq.Cuenta.TotalDescuentos + liq.Cuenta.SaldoAnterior, true);
 
-            Importe("TOTAL A COBRAR", liq.Total, true, true);
+            Importe("TOTAL A COBRAR", liq.Cuenta.Total, true, true);
+            if (liq.Cuenta.SaldoSiguiente > 0)
+            {
+                Importe("Queda para descontar en el período siguiente", liq.Cuenta.SaldoSiguiente);
+            }
             Texto("");
             Texto("");
             Texto("");
@@ -140,6 +151,7 @@ namespace Agropecuaria
                     object valor = fila.Cells[columnas[i].Index].Value;
                     textos[i] = valor is bool ? ((bool)valor ? "Sí" : "No")
                         : valor is DateTime ? ((DateTime)valor).ToString("dd/MM/yyyy")
+                        : valor is decimal ? clsMetodos.Mostrar((decimal)valor)
                         : Convert.ToString(valor);
                 }
                 doc.Agregar(textos, anchos);

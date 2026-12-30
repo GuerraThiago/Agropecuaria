@@ -29,6 +29,11 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.chkInactivos = new System.Windows.Forms.CheckBox();
+            this.dtpBaja = new System.Windows.Forms.DateTimePicker();
+            this.lblBaja = new System.Windows.Forms.Label();
+            this.dtpIngreso = new System.Windows.Forms.DateTimePicker();
+            this.lblIngreso = new System.Windows.Forms.Label();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -552,6 +557,45 @@
             this.cboFormaCobro.Name = "cboFormaCobro";
             this.cboFormaCobro.Size = new System.Drawing.Size(121, 21);
             // 
+            // lblIngreso
+            // 
+            this.lblIngreso.Location = new System.Drawing.Point(950, 295);
+            this.lblIngreso.Name = "lblIngreso";
+            this.lblIngreso.AutoSize = true;
+            this.lblIngreso.Text = "INGRESO";
+            // 
+            // dtpIngreso
+            // 
+            this.dtpIngreso.Location = new System.Drawing.Point(1016, 292);
+            this.dtpIngreso.Name = "dtpIngreso";
+            this.dtpIngreso.Size = new System.Drawing.Size(121, 20);
+            this.dtpIngreso.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            // 
+            // lblBaja
+            // 
+            this.lblBaja.Location = new System.Drawing.Point(967, 321);
+            this.lblBaja.Name = "lblBaja";
+            this.lblBaja.AutoSize = true;
+            this.lblBaja.Text = "BAJA";
+            // 
+            // dtpBaja
+            // 
+            this.dtpBaja.Location = new System.Drawing.Point(1016, 318);
+            this.dtpBaja.Name = "dtpBaja";
+            this.dtpBaja.Size = new System.Drawing.Size(121, 20);
+            this.dtpBaja.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpBaja.ShowCheckBox = true;
+            this.dtpBaja.Checked = false;
+            // 
+            // chkInactivos
+            // 
+            this.chkInactivos.Location = new System.Drawing.Point(1016, 350);
+            this.chkInactivos.Name = "chkInactivos";
+            this.chkInactivos.AutoSize = true;
+            this.chkInactivos.Text = "Ver dados de baja";
+            this.chkInactivos.UseVisualStyleBackColor = true;
+            this.chkInactivos.CheckedChanged += new System.EventHandler(this.chkInactivos_CheckedChanged);
+            // 
             // frmEmpleados
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -559,6 +603,11 @@
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.ClientSize = new System.Drawing.Size(1201, 481);
+            this.Controls.Add(this.chkInactivos);
+            this.Controls.Add(this.dtpBaja);
+            this.Controls.Add(this.lblBaja);
+            this.Controls.Add(this.dtpIngreso);
+            this.Controls.Add(this.lblIngreso);
             this.Controls.Add(this.lblFormaCobro);
             this.Controls.Add(this.cboFormaCobro);
             this.Controls.Add(this.cboCampo);
@@ -651,6 +700,11 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn UBICACION;
         private System.Windows.Forms.DataGridViewTextBoxColumn NOMBRE_CAMPO;
         private System.Windows.Forms.DataGridViewTextBoxColumn NOMBRE_PUESTO;
+        private System.Windows.Forms.Label lblIngreso;
+        private System.Windows.Forms.DateTimePicker dtpIngreso;
+        private System.Windows.Forms.Label lblBaja;
+        private System.Windows.Forms.DateTimePicker dtpBaja;
+        private System.Windows.Forms.CheckBox chkInactivos;
     }
 }
 

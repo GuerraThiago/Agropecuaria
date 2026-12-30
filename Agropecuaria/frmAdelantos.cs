@@ -105,6 +105,11 @@ namespace Agropecuaria
                     // Deshabilito la grilla, oculto la búsqueda y habilito los controles para el ingreso de datos
                     dgvDescuentos.Enabled = false;
                     dgvDescuentos.Height = 192;
+                    // Las cuotas se eligen al cargar el préstamo; después, cada una se corrige por separado
+                    nudCuotas.Enabled = myEstado == "A";
+                    txtPrestamo.Enabled = true;
+                    txtAdelantos.Enabled = true;
+                    txtTransferencia.Enabled = true;
                     cboMes.Enabled = true;
                     cboAños.Enabled = true;
                     cboPeriodo.Enabled = true;
@@ -118,6 +123,10 @@ namespace Agropecuaria
                     dgvDescuentos.Height = 192;
                     cboAños.Enabled = false;
                     cboPeriodo.Enabled = false;
+                    nudCuotas.Enabled = false;
+                    txtPrestamo.Enabled = false;
+                    txtAdelantos.Enabled = false;
+                    txtTransferencia.Enabled = false;
                     cboMes.Enabled = false;
                     dtpFecha.Enabled = false;
                     txtEmpleado.Enabled = false;
@@ -127,6 +136,10 @@ namespace Agropecuaria
                     // Habilito la grilla, oculto la búsqueda y deshabilito los controles para el ingreso de datos
                     dgvDescuentos.Enabled = true;
                     dgvDescuentos.Height = 192;
+                    nudCuotas.Enabled = false;
+                    txtPrestamo.Enabled = false;
+                    txtAdelantos.Enabled = false;
+                    txtTransferencia.Enabled = false;
                     cboMes.Enabled = false;
                     cboAños.Enabled = false;
                     cboPeriodo.Enabled = false;
@@ -163,7 +176,9 @@ namespace Agropecuaria
             myDescuento.COD_AÑOS = Convert.ToInt32(celdas["COD_AÑOS"].Value);
             myDescuento.COD_MESES = Convert.ToInt32(celdas["COD_MESES"].Value);
             myDescuento.COD_EMPLEADOS = Convert.ToInt32(celdas["COD_EMPLEADOS"].Value);
-            myDescuento.PERIODO = Convert.ToInt32(((DataRowView)dgvDescuentos.CurrentRow.DataBoundItem)["PERIODO"]);
+            DataRowView fila = (DataRowView)dgvDescuentos.CurrentRow.DataBoundItem;
+            myDescuento.PERIODO = Convert.ToInt32(fila["PERIODO"]);
+            myDescuento.COD_PRESTAMO = clsMetodos.Entero(fila["COD_PRESTAMO"]);
         }
         #endregion
 
@@ -173,9 +188,10 @@ namespace Agropecuaria
         {
             // Paso los datos de las propiedades del objeto a sus correspondientes controles
             txtEmpleado.Text = clsGlobales.EmpleadoPublico.APELLIDO + ", " + clsGlobales.EmpleadoPublico.NOMBRE;
-            txtPrestamo.Text = myDescuento.PRESTAMOS.ToString();
-            txtAdelantos.Text = myDescuento.ADELANTOS.ToString();
-            txtTransferencia.Text = myDescuento.TRANSFERENCIA.ToString();
+            txtPrestamo.Text = clsMetodos.Mostrar(myDescuento.PRESTAMOS);
+            txtAdelantos.Text = clsMetodos.Mostrar(myDescuento.ADELANTOS);
+            txtTransferencia.Text = clsMetodos.Mostrar(myDescuento.TRANSFERENCIA);
+            nudCuotas.Value = 1;
             cboMes.SelectedValue = myDescuento.COD_MESES;
             cboAños.SelectedValue = myDescuento.COD_AÑOS;
             dtpFecha.Value = myDescuento.FECHA;
@@ -201,8 +217,21 @@ namespace Agropecuaria
                 clsMetodos.Avisar("Elija el año, el mes y el período en que se descuenta.");
                 return false;
             }
+            if (nudCuotas.Value > 1 && prestamo == 0)
+            {
+                clsMetodos.Avisar("Las cuotas son solo para préstamos. Escriba el importe del préstamo o deje una cuota.");
+                return false;
+            }
+            if (myDescuento.COD_PRESTAMO > 0 && myEstado == "M" && prestamo == 0)
+            {
+                clsMetodos.Avisar("Es la cuota de un préstamo. Si ya no corresponde, bórrela.");
+                return false;
+            }
+            if (!clsPeriodo.ConfirmarFecha(dtpFecha.Value.Date, int.Parse(cboAños.Text), clsMetodos.Entero(cboMes.SelectedValue), clsMetodos.Entero(cboPeriodo.SelectedValue))) return false;
             if (myEstado == "A")
             {
+                myDescuento.COD_DESCUENTOS = 0;
+                myDescuento.COD_PRESTAMO = 0;
                 myDescuento.COD_EMPLEADOS = clsGlobales.EmpleadoPublico.COD_EMPLEADOS;
             }
             myDescuento.PRESTAMOS = prestamo;
@@ -222,6 +251,7 @@ namespace Agropecuaria
             txtPrestamo.Text = "";
             txtAdelantos.Text = "";
             txtTransferencia.Text = "";
+            nudCuotas.Value = 1;
             dtpFecha.Value = DateTime.Today;
             ProponerPeriodo();
         }
@@ -296,32 +326,19 @@ namespace Agropecuaria
 
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (myEstado != "B")
+            // Paso los datos de los controles al objeto
+            if (!ControlesObjeto()) return;
+            int cuotas = myEstado == "A" ? (int)nudCuotas.Value : 1;
+            if (!clsMetodos.Intentar(() =>
             {
-                // Paso los datos de los controles al objeto
-                if (!ControlesObjeto()) return;
-                string sql = myEstado == "A"
-                    ? "insert into DESCUENTOS (PRESTAMOS, ADELANTOS, TRANSFERENCIA, FECHA, COD_AÑOS, COD_MESES, PERIODO, COD_EMPLEADOS) values (@prestamo, @adelanto, @transferencia, @fecha, @anio, @mes, @periodo, @emp)"
-                    : "update DESCUENTOS set PRESTAMOS = @prestamo, ADELANTOS = @adelanto, TRANSFERENCIA = @transferencia, FECHA = @fecha, COD_AÑOS = @anio, COD_MESES = @mes, PERIODO = @periodo, COD_EMPLEADOS = @emp where COD_DESCUENTOS = @cod";
-                if (!clsMetodos.Intentar(() => clsMetodos.Ejecutar(sql,
-                    clsMetodos.Par("@prestamo", myDescuento.PRESTAMOS),
-                    clsMetodos.Par("@adelanto", myDescuento.ADELANTOS),
-                    clsMetodos.Par("@transferencia", myDescuento.TRANSFERENCIA),
-                    clsMetodos.Par("@fecha", myDescuento.FECHA),
-                    clsMetodos.Par("@anio", myDescuento.COD_AÑOS),
-                    clsMetodos.Par("@mes", myDescuento.COD_MESES),
-                    clsMetodos.Par("@periodo", myDescuento.PERIODO),
-                    clsMetodos.Par("@emp", myDescuento.COD_EMPLEADOS),
-                    clsMetodos.Par("@cod", myDescuento.COD_DESCUENTOS)))) return;
-            }
+                if (cuotas > 1) myDescuento.AltaEnCuotas(cuotas);
+                else myDescuento.Guardar();
+            })) return;
+            AvisarSiSupera();
             int codigo = myDescuento.COD_DESCUENTOS;
-            bool alta = myEstado == "A";
-            // Recargo los datos a la grilla para que se vean los cambios
+            // Recargo los datos a la grilla para que se vean los cambios y me posiciono en el registro
             CargarGrilla();
-            if (!alta)
-            {
-                ReposicionarById(codigo);
-            }
+            ReposicionarById(codigo);
             // Cambio el estado de la variable de control
             myEstado = "C";
             // Activo los botones y habilito los controles
@@ -330,6 +347,19 @@ namespace Agropecuaria
         }
 
 
+
+        // Si los descuentos superan lo ganado hasta hoy en ese período, avisa cuánto pasaría al siguiente
+        private void AvisarSiSupera()
+        {
+            DateTime dia = clsPeriodo.PrimerDia(int.Parse(cboAños.Text), myDescuento.COD_MESES, myDescuento.PERIODO);
+            if (dia > DateTime.Today) return;
+            clsLiquidacion liq = new clsLiquidacion(clsGlobales.EmpleadoPublico, dia);
+            if (liq.Cuenta.SaldoSiguiente > 0)
+            {
+                clsMetodos.Avisar("El descuento quedó guardado, pero supera lo que el empleado ganó hasta ahora en " + liq.Periodo
+                    + ".\n\nSi el período se cierra así, " + clsMetodos.Mostrar(liq.Cuenta.SaldoSiguiente) + " pasan al período siguiente.");
+            }
+        }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
@@ -346,10 +376,14 @@ namespace Agropecuaria
         {
             txtEmpleado.Text = clsGlobales.EmpleadoPublico.APELLIDO + ", " + clsGlobales.EmpleadoPublico.NOMBRE;
 
-            // Cargo el combobox del tipo de plantas
             clsMetodos.CargarCombo(cboMes, "MESES", "MES", "COD_MESES");
             clsMetodos.CargarCombo(cboAños, "AÑOS", "AÑOS", "COD_AÑOS");
 
+            // La pantalla es de un solo empleado: su nombre ya se ve a la derecha
+            dgvDescuentos.Columns["APELLIDO"].Visible = false;
+            dgvDescuentos.Columns["NOMBRE"].Visible = false;
+            clsMetodos.AgregarColumna(dgvDescuentos, "CUOTA_NOMBRE", "CUOTA", 70);
+            clsMetodos.FormatoImportes(dgvDescuentos, "PRESTAMOS", "ADELANTOS", "TRANSFERENCIA");
             // Cargo los datos en la grilla
             CargarGrilla();
             // Establezco mi estado en espera
@@ -389,15 +423,20 @@ namespace Agropecuaria
         {
             if (dgvDescuentos.CurrentRow == null) return;
             GrillaObjeto();
-            // Almaceno la respuesta del usuario a la pregunta si confirma la eliminación del registro
-            DialogResult myRespuesta = MessageBox.Show("Confirma eliminar el registro seleccionado ? ", "ADVERTENCIA", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (myRespuesta == DialogResult.Yes)
+            bool todas = false;
+            if (myDescuento.COD_PRESTAMO > 0)
             {
-                clsMetodos.Intentar(() => clsMetodos.Ejecutar("delete from DESCUENTOS where COD_DESCUENTOS = @cod", clsMetodos.Par("@cod", myDescuento.COD_DESCUENTOS)));
-                // Recargo la grilla para que se reflejen los cambios.
-                CargarGrilla();
-                ActivarBotones();
+                DialogResult respuesta = MessageBox.Show("Es la cuota de un préstamo.\n\nSí: borra todas las cuotas que no estén en un período cerrado."
+                    + "\nNo: borra solo esta cuota.", "ADVERTENCIA", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button3);
+                if (respuesta == DialogResult.Cancel) return;
+                todas = respuesta == DialogResult.Yes;
             }
+            else if (!clsMetodos.Confirmar("¿Eliminar el registro seleccionado?")) return;
+
+            clsMetodos.Intentar(() => myDescuento.Borrar(todas));
+            // Recargo la grilla para que se reflejen los cambios.
+            CargarGrilla();
+            ActivarBotones();
         }
 
         private void pan_Paint(object sender, PaintEventArgs e)

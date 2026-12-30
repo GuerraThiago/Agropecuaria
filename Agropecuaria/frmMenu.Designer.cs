@@ -37,6 +37,8 @@
             this.puestosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ingresarPuestoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.salirToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.planillaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.configuracionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -46,6 +48,7 @@
             this.empleadosToolStripMenuItem,
             this.camposToolStripMenuItem,
             this.puestosToolStripMenuItem,
+            this.configuracionToolStripMenuItem,
             this.salirToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
@@ -57,6 +60,7 @@
             // 
             this.empleadosToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.empleadosToolStripMenuItem1,
+            this.planillaToolStripMenuItem,
             this.liquidarSueldoToolStripMenuItem});
             this.empleadosToolStripMenuItem.Name = "empleadosToolStripMenuItem";
             this.empleadosToolStripMenuItem.Size = new System.Drawing.Size(77, 20);
@@ -88,7 +92,7 @@
             // 
             this.ingresarCampoToolStripMenuItem.Name = "ingresarCampoToolStripMenuItem";
             this.ingresarCampoToolStripMenuItem.Size = new System.Drawing.Size(158, 22);
-            this.ingresarCampoToolStripMenuItem.Text = "Ingresar Campo";
+            this.ingresarCampoToolStripMenuItem.Text = "Campos";
             this.ingresarCampoToolStripMenuItem.Click += new System.EventHandler(this.ingresarCampoToolStripMenuItem_Click);
             // 
             // puestosToolStripMenuItem
@@ -103,8 +107,20 @@
             // 
             this.ingresarPuestoToolStripMenuItem.Name = "ingresarPuestoToolStripMenuItem";
             this.ingresarPuestoToolStripMenuItem.Size = new System.Drawing.Size(155, 22);
-            this.ingresarPuestoToolStripMenuItem.Text = "Ingresar Puesto";
+            this.ingresarPuestoToolStripMenuItem.Text = "Puestos y jornales";
             this.ingresarPuestoToolStripMenuItem.Click += new System.EventHandler(this.ingresarPuestoToolStripMenuItem_Click);
+            // 
+            // planillaToolStripMenuItem
+            // 
+            this.planillaToolStripMenuItem.Name = "planillaToolStripMenuItem";
+            this.planillaToolStripMenuItem.Text = "Planilla diaria";
+            this.planillaToolStripMenuItem.Click += new System.EventHandler(this.planillaToolStripMenuItem_Click);
+            // 
+            // configuracionToolStripMenuItem
+            // 
+            this.configuracionToolStripMenuItem.Name = "configuracionToolStripMenuItem";
+            this.configuracionToolStripMenuItem.Text = "Configuración";
+            this.configuracionToolStripMenuItem.Click += new System.EventHandler(this.configuracionToolStripMenuItem_Click);
             // 
             // salirToolStripMenuItem
             // 
@@ -124,9 +140,8 @@
             this.MainMenuStrip = this.menuStrip1;
             this.Name = "frmMenu";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "AGROPECUARIA - MENU PRINCIPAL";
+            this.Text = "AGROPECUARIA - MENÚ PRINCIPAL";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
-            this.Load += new System.EventHandler(this.frmMenu_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.ResumeLayout(false);
@@ -145,5 +160,7 @@
         private System.Windows.Forms.ToolStripMenuItem ingresarPuestoToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem salirToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem liquidarSueldoToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem planillaToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem configuracionToolStripMenuItem;
     }
 }

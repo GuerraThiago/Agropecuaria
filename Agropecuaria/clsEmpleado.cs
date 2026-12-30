@@ -21,6 +21,11 @@ namespace Agropecuaria
         public int COD_CAMPO { set; get; }
         // Q = quincenal, M = mensual
         public string FORMA_COBRO { set; get; }
+        // true = corrige un error y rige desde este mes; false = cambio normal
+        public bool CORREGIR_FORMA_COBRO { set; get; }
+        public DateTime FECHA_INGRESO { set; get; }
+        // Último día trabajado; null mientras está activo
+        public DateTime? FECHA_BAJA { set; get; }
 
         #region Guardar y borrar
         // Asigna el campo habitual y la forma de cobro. Se usa dentro de la transacción de Alta y Modificar.
@@ -31,7 +36,7 @@ namespace Agropecuaria
             + "   update INTERMEDIO set COD_CAMPO = @campo where COD_EMPLEADOS = @emp;"
             + "   if @@ROWCOUNT = 0 insert into INTERMEDIO (COD_EMPLEADOS, COD_CAMPO) values (@emp, @campo);"
             + " end;"
-            + " exec dbo.usp_CambiarFormaCobro @emp, @forma;"
+            + " exec dbo.usp_CambiarFormaCobro @emp, @forma, null, @corregir;"
             + " commit;";
 
         // Todo o nada: si algo falla, no queda un empleado a medio guardar
@@ -39,8 +44,8 @@ namespace Agropecuaria
         {
             var t = clsMetodos.GetSql(
                 "set nocount on; set xact_abort on; declare @emp int; begin tran;"
-                + " insert into EMPLEADOS (NOMBRE, APELLIDO, COD_PUESTO, LEGAJO, TELEFONO, DNI, DIRECCION)"
-                + " values (@nombre, @apellido, @puesto, @legajo, @telefono, @dni, @direccion);"
+                + " insert into EMPLEADOS (NOMBRE, APELLIDO, COD_PUESTO, LEGAJO, TELEFONO, DNI, DIRECCION, FECHA_INGRESO, FECHA_BAJA)"
+                + " values (@nombre, @apellido, @puesto, @legajo, @telefono, @dni, @direccion, @ingreso, @baja);"
                 + " set @emp = SCOPE_IDENTITY();"
                 + sqlCampoYCobro
                 + " select @emp;", Parametros());
@@ -54,7 +59,8 @@ namespace Agropecuaria
             clsMetodos.Ejecutar(
                 "set nocount on; set xact_abort on; begin tran;"
                 + " update EMPLEADOS set NOMBRE = @nombre, APELLIDO = @apellido, COD_PUESTO = @puesto, LEGAJO = @legajo,"
-                + " TELEFONO = @telefono, DNI = @dni, DIRECCION = @direccion where COD_EMPLEADOS = @emp;"
+                + " TELEFONO = @telefono, DNI = @dni, DIRECCION = @direccion,"
+                + " FECHA_INGRESO = @ingreso, FECHA_BAJA = @baja where COD_EMPLEADOS = @emp;"
                 + sqlCampoYCobro, parametros.ToArray());
         }
 
@@ -80,7 +86,10 @@ namespace Agropecuaria
                 clsMetodos.Par("@dni", DNI),
                 clsMetodos.Par("@direccion", DIRECCION),
                 clsMetodos.Par("@campo", COD_CAMPO),
-                clsMetodos.Par("@forma", FORMA_COBRO)
+                clsMetodos.Par("@forma", FORMA_COBRO),
+                clsMetodos.Par("@corregir", CORREGIR_FORMA_COBRO),
+                clsMetodos.Par("@ingreso", FECHA_INGRESO),
+                clsMetodos.Par("@baja", FECHA_BAJA)
             };
         }
         #endregion
@@ -103,7 +112,9 @@ namespace Agropecuaria
                 TELEFONO = Convert.ToString(fila["TELEFONO"]),
                 DNI = Convert.ToString(fila["DNI"]),
                 DIRECCION = Convert.ToString(fila["DIRECCION"]),
-                FORMA_COBRO = Convert.ToString(fila["FORMA_COBRO"])
+                FORMA_COBRO = Convert.ToString(fila["FORMA_COBRO"]),
+                FECHA_INGRESO = Convert.ToDateTime(fila["FECHA_INGRESO"]),
+                FECHA_BAJA = fila["FECHA_BAJA"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(fila["FECHA_BAJA"])
             };
         }
 

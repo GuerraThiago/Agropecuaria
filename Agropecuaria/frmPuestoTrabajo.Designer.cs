@@ -29,6 +29,10 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.btnQuitar = new System.Windows.Forms.Button();
+            this.dgvHistorial = new System.Windows.Forms.DataGridView();
+            this.dtpDesde = new System.Windows.Forms.DateTimePicker();
+            this.lblDesde = new System.Windows.Forms.Label();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.lblNombre = new System.Windows.Forms.Label();
             this.txtNombre = new System.Windows.Forms.TextBox();
@@ -157,7 +161,7 @@
             this.btnSalir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
             this.btnSalir.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold);
             this.btnSalir.Image = global::Agropecuaria.Properties.Resources.Salir1;
-            this.btnSalir.Location = new System.Drawing.Point(642, 17);
+            this.btnSalir.Location = new System.Drawing.Point(858, 17);
             this.btnSalir.Name = "btnSalir";
             this.btnSalir.Size = new System.Drawing.Size(90, 45);
             this.btnSalir.TabIndex = 6;
@@ -191,7 +195,7 @@
             this.pan.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pan.Location = new System.Drawing.Point(0, 176);
             this.pan.Name = "pan";
-            this.pan.Size = new System.Drawing.Size(744, 81);
+            this.pan.Size = new System.Drawing.Size(960, 81);
             this.pan.TabIndex = 4;
             // 
             // btnBuscar
@@ -280,12 +284,51 @@
             this.JORNAL.Name = "JORNAL";
             this.JORNAL.ReadOnly = true;
             // 
+            // lblDesde
+            // 
+            this.lblDesde.Location = new System.Drawing.Point(395, 85);
+            this.lblDesde.Name = "lblDesde";
+            this.lblDesde.AutoSize = true;
+            this.lblDesde.Text = "RIGE DESDE";
+            // 
+            // dtpDesde
+            // 
+            this.dtpDesde.Location = new System.Drawing.Point(483, 82);
+            this.dtpDesde.Name = "dtpDesde";
+            this.dtpDesde.Size = new System.Drawing.Size(119, 21);
+            this.dtpDesde.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            // 
+            // dgvHistorial
+            // 
+            this.dgvHistorial.Location = new System.Drawing.Point(640, 14);
+            this.dgvHistorial.Name = "dgvHistorial";
+            this.dgvHistorial.Size = new System.Drawing.Size(300, 125);
+            this.dgvHistorial.AllowUserToAddRows = false;
+            this.dgvHistorial.AllowUserToDeleteRows = false;
+            this.dgvHistorial.ReadOnly = true;
+            this.dgvHistorial.MultiSelect = false;
+            this.dgvHistorial.RowHeadersVisible = false;
+            this.dgvHistorial.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            // 
+            // btnQuitar
+            // 
+            this.btnQuitar.Location = new System.Drawing.Point(640, 143);
+            this.btnQuitar.Name = "btnQuitar";
+            this.btnQuitar.Size = new System.Drawing.Size(130, 26);
+            this.btnQuitar.Text = "QUITAR JORNAL";
+            this.btnQuitar.UseVisualStyleBackColor = true;
+            this.btnQuitar.Click += new System.EventHandler(this.btnQuitar_Click);
+            // 
             // frmPuestoTrabajo
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(744, 257);
+            this.ClientSize = new System.Drawing.Size(960, 257);
+            this.Controls.Add(this.btnQuitar);
+            this.Controls.Add(this.dgvHistorial);
+            this.Controls.Add(this.dtpDesde);
+            this.Controls.Add(this.lblDesde);
             this.Controls.Add(this.txtJornal);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.gpbBusquedad_Nombre);
@@ -338,5 +381,9 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn COD_PUESTO;
         private System.Windows.Forms.DataGridViewTextBoxColumn NOMBRE_PUESTO;
         private System.Windows.Forms.DataGridViewTextBoxColumn JORNAL;
+        private System.Windows.Forms.Label lblDesde;
+        private System.Windows.Forms.DateTimePicker dtpDesde;
+        private System.Windows.Forms.DataGridView dgvHistorial;
+        private System.Windows.Forms.Button btnQuitar;
     }
 }

@@ -43,6 +43,7 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
@@ -50,7 +51,11 @@
   <ItemGroup>
     <Compile Include="clsAdelantos.cs" />
     <Compile Include="clsAusencia.cs" />
+    <Compile Include="clsAvisoException.cs" />
+    <Compile Include="clsCalculo.cs" />
     <Compile Include="clsCampo.cs" />
+    <Compile Include="clsExcel.cs" />
+    <Compile Include="clsPlanilla.cs" />
     <Compile Include="clsExtras.cs" />
     <Compile Include="clsPuesto.cs" />
     <Compile Include="clsPeriodo.cs" />
@@ -75,7 +80,7 @@
     <Compile Include="frmCampo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmCampo.designer.cs">
+    <Compile Include="frmCampo.Designer.cs">
       <DependentUpon>frmCampo.cs</DependentUpon>
     </Compile>
     <Compile Include="frmEmpleados.cs">
@@ -102,10 +107,22 @@
     <Compile Include="frmMenu.Designer.cs">
       <DependentUpon>frmMenu.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmConfiguracion.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmConfiguracion.Designer.cs">
+      <DependentUpon>frmConfiguracion.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmPlanilla.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmPlanilla.Designer.cs">
+      <DependentUpon>frmPlanilla.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmPuestoTrabajo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="frmPuestoTrabajo.designer.cs">
+    <Compile Include="frmPuestoTrabajo.Designer.cs">
       <DependentUpon>frmPuestoTrabajo.cs</DependentUpon>
     </Compile>
     <Compile Include="frmRegistroHoras.cs">

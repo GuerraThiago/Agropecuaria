@@ -4,9 +4,9 @@ Aplicación de escritorio para registrar empleados, horas trabajadas, faltas, ex
 
 "Agropecuaria" es un nombre genérico. Todos los datos de este repositorio son inventados.
 
-> **Estado: primera versión.** Funciona con datos de ejemplo, pero no está lista para usarse con datos reales. Las mejoras previstas están en [Próxima versión](#próxima-versión).
+> **Estado: versión final del proyecto.** Corrige las fallas de la primera versión, que sigue en el [historial](../../commits). Lo que falta para usarla con datos reales está en [Próxima mejora](#próxima-mejora).
 
-![Liquidación con datos de ejemplo](docs/capturas/04-liquidacion.png)
+![Liquidación con datos de ejemplo](docs/capturas/11-liquidacion.png)
 
 ## El problema
 
@@ -25,32 +25,41 @@ El sistema se terminó durante las pasantías; no sé si la empresa llegó a imp
 
 | Pantalla | Qué permite |
 |---|---|
-| Empleados | Alta, edición, baja y búsqueda. Asigna puesto, campo y forma de cobro. |
-| Campos y puestos | Alta, edición, baja y búsqueda. Cada puesto tiene su jornal. |
-| Registro de horas | Jornada completa o media, horas extra, fecha y campo. |
+| Planilla diaria | Cargar en una sola pantalla la jornada, las horas extra y las faltas de todos los empleados de un campo. |
+| Empleados | Alta, edición, baja con fecha y búsqueda. Asigna puesto, campo y forma de cobro. |
+| Campos y puestos | Alta, edición y búsqueda. El jornal de cada puesto se guarda con la fecha desde la que rige. |
+| Registro de horas | Jornadas y horas extra de un empleado, con búsqueda por mes y año. |
 | Faltas | Fecha, motivo y si está justificada. |
-| Extras | Viático, nafta y pulverizadora. |
-| Adelantos | Préstamos, adelantos y transferencias. |
-| Liquidación de sueldo | Calcula el total y muestra la vista previa del comprobante, para un empleado o para todos. |
+| Extras | Viático, nafta, pulverizadora y ajustes de períodos anteriores. |
+| Adelantos | Adelantos, transferencias y préstamos, en una o más cuotas. |
+| Liquidación de sueldo | Calcula, avisa qué conviene revisar, cierra el período, imprime el comprobante y exporta a Excel. |
+| Configuración | Porcentaje de presentismo y años disponibles. |
+
+![Planilla diaria con datos de ejemplo](docs/capturas/03-planilla.png)
 
 ## Cómo se calcula la liquidación
 
 ```
-valor hora  = jornal / 8
-jornadas    = horas de jornada × valor hora
-horas extra = horas extra × valor hora × 1,5
+jornadas    = suma de cada día trabajado × jornal vigente ese día
+horas extra = horas extra × (jornal / 8) × 1,5
 presentismo = jornadas × 5 %   (sin faltas injustificadas)
-total       = jornadas + horas extra + presentismo + extras − adelantos
+total       = jornadas + horas extra + presentismo + extras − descuentos − saldo anterior
 ```
 
 - **Período:** cada empleado cobra por quincena o por mes. La primera quincena va del 1 al 15, y la segunda, del 16 al último día del mes.
-- **Jornadas:** una completa cuenta 8 horas y una media, 4.
-- **Extras y adelantos:** se asignan a una quincena o al mes, para que no se cuenten dos veces.
+- **Jornadas:** una completa cuenta un día y una media, medio. Se admite una jornada por día, sumando todos los campos.
+- **Adelantos mayores que el sueldo:** se paga cero y la diferencia pasa al período siguiente.
 - **Presentismo:** una falta injustificada en el período lo quita entero. El porcentaje se guarda con su fecha de vigencia.
 
-El comprobante es interno y no reemplaza un recibo de sueldo legal.
+### Cierre del período
 
-![Vista previa del comprobante](docs/capturas/06-comprobante.png)
+Mientras está en borrador, la liquidación se calcula con los datos del momento. Al cerrarla se guarda con un número y sus importes ya no cambian, aunque después cambie el jornal. La base tampoco deja modificar las jornadas, faltas, extras ni adelantos de ese período.
+
+Una liquidación cerrada se puede anular para corregirla. Una pagada, no: la corrección se carga como ajuste en el período siguiente.
+
+El comprobante es interno y no reemplaza un recibo de sueldo legal. El sistema no calcula aportes, aguinaldo ni vacaciones, y paga todas las horas extra con un 50 % de recargo.
+
+![Comprobante de una liquidación cerrada](docs/capturas/13-comprobante.png)
 
 ## Herramientas
 
@@ -62,17 +71,27 @@ El comprobante es interno y no reemplaza un recibo de sueldo legal.
 
 1. Abre `base-de-datos/agropecuaria.sql` en SQL Server Management Studio y ejecútalo. Crea la base `Agropecuaria` con datos de ejemplo.
 2. Si tu instancia no es `.\SQLEXPRESS`, cambia la conexión en `App.config`.
-3. Abre `Agropecuaria.sln` en Visual Studio y ejecuta el proyecto.
+3. Abre `Agropecuaria.sln` en Visual Studio y ejecuta el proyecto `Agropecuaria`.
+
+Si ya tenías la base de la primera versión, haz una copia de seguridad y ejecuta `base-de-datos/actualizar-base.sql`. Conserva los datos.
 
 Para probarlo, abre **Liquidar sueldo**, elige el 20/12/2026 y el legajo 1001. El total debe dar 88.400,00.
 
-Se probó con SQL Server 2008 R2 Express. No se probó la impresión en papel.
+## Pruebas
 
-## Próxima versión
+El proyecto `Pruebas` comprueba el cálculo, las reglas de la base y las pantallas con los datos de ejemplo. Cada prueba con base se deshace al terminar.
+
+```
+Pruebas.exe                  cálculo y lectura de importes
+Pruebas.exe base             además, las reglas de la base
+Pruebas.exe base capturas    además, abre las pantallas y guarda sus imágenes en esa carpeta
+```
+
+GitHub las ejecuta en Windows con cada cambio.
+
+## Próxima mejora
 
 - Inicio de sesión con roles y registro de cambios.
-- Cierre de período: hoy la liquidación no se guarda, y cambiar un jornal modifica el cálculo de meses anteriores.
 - Cuenta de base de datos con permisos limitados.
 - Protección de los datos personales, que hoy se guardan sin cifrar.
-- Pruebas con una versión de SQL Server con soporte.
-- Pantalla para cambiar el porcentaje de presentismo.
+- Separar las pantallas del acceso a datos.

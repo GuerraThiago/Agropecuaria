@@ -15,9 +15,11 @@ namespace Agropecuaria
         public frmCampo()
         {
             InitializeComponent();
+            titulo = this.Text;
         }
 
         #region Variables del formulario
+        readonly string titulo;
         // Variable que me permite saber en que botón hizo click del usuario
         string myEstado = "";
         // Objeto de la clase Empleado
@@ -143,6 +145,7 @@ namespace Agropecuaria
         #region Método que carga la grilla
         private void CargarGrilla()
         {
+            this.Text = titulo;
             // Armo la consulta
             string sMyCad = "select * from Campo order by NOMBRE";
             // Ejecuto la consulta y almaceno la respuesta en un datatable
@@ -193,8 +196,8 @@ namespace Agropecuaria
         private void ControlesObjeto()
         {
             // Método que pasa los datos de los controles al objeto
-            myCampo.NOMBRE = txtNombre.Text;
-            myCampo.UBICACION = txtLocalidad.Text;
+            myCampo.NOMBRE = txtNombre.Text.Trim();
+            myCampo.UBICACION = txtLocalidad.Text.Trim();
          
           
             
@@ -277,9 +280,9 @@ namespace Agropecuaria
             ActivarBotones();
             HabilitarControles();
             // Limpio el control de la búsqueda
-            txtLocalidad.Text = "";
+            txtNombre_Busquedad.Text = "";
             // Pongo el foco en el campo de búsqueda
-            txtLocalidad.Focus();
+            txtNombre_Busquedad.Focus();
         }
         #endregion
 
@@ -336,32 +339,40 @@ namespace Agropecuaria
         #region Evento Click del botón Aceptar
         private void btnAceptar_Click(object sender, EventArgs e)
         {
-            if (myEstado != "B")
+            // En una búsqueda, Aceptar deja la lista filtrada. Para volver a verla completa, se pulsa Buscar otra vez.
+            if (myEstado == "B")
             {
-                if (txtNombre.Text.Trim() == "")
-                {
-                    clsMetodos.Avisar("Escriba el nombre del campo.");
-                    txtNombre.Focus();
-                    return;
-                }
-                // Paso los datos de los controles al objeto
-                ControlesObjeto();
-                string sql = myEstado == "A"
-                    ? "insert into CAMPO (UBICACION, NOMBRE) values (@ubicacion, @nombre)"
-                    : "update CAMPO set NOMBRE = @nombre, UBICACION = @ubicacion where COD_CAMPO = @cod";
-                if (!clsMetodos.Intentar(() => clsMetodos.Ejecutar(sql,
-                    clsMetodos.Par("@ubicacion", myCampo.UBICACION),
-                    clsMetodos.Par("@nombre", myCampo.NOMBRE),
-                    clsMetodos.Par("@cod", myCampo.COD_CAMPO)))) return;
+                myEstado = "C";
+                if (txtNombre_Busquedad.Text != "") this.Text = titulo + " - filtro: " + txtNombre_Busquedad.Text;
+                ActivarBotones();
+                HabilitarControles();
+                return;
             }
+            if (txtNombre.Text.Trim() == "")
+            {
+                clsMetodos.Avisar("Escriba el nombre del campo.");
+                txtNombre.Focus();
+                return;
+            }
+            // Paso los datos de los controles al objeto
+            ControlesObjeto();
+            if (!clsMetodos.Intentar(() =>
+            {
+                if (myEstado == "A")
+                {
+                    myCampo.COD_CAMPO = clsMetodos.Insertar("insert into CAMPO (UBICACION, NOMBRE) values (@ubicacion, @nombre)",
+                        clsMetodos.Par("@ubicacion", myCampo.UBICACION), clsMetodos.Par("@nombre", myCampo.NOMBRE));
+                }
+                else
+                {
+                    clsMetodos.Ejecutar("update CAMPO set NOMBRE = @nombre, UBICACION = @ubicacion where COD_CAMPO = @cod",
+                        clsMetodos.Par("@ubicacion", myCampo.UBICACION), clsMetodos.Par("@nombre", myCampo.NOMBRE), clsMetodos.Par("@cod", myCampo.COD_CAMPO));
+                }
+            })) return;
             int codigo = myCampo.COD_CAMPO;
-            bool alta = myEstado == "A";
             // Recargo los datos a la grilla para que se vean los cambios
             CargarGrilla();
-            if (!alta)
-            {
-                ReposicionarById(codigo);
-            }
+            ReposicionarById(codigo);
             // Cambio el estado de la variable de control
             myEstado = "C";
             // Activo los botones y habilito los controles

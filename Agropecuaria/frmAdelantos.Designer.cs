@@ -29,6 +29,8 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.nudCuotas = new System.Windows.Forms.NumericUpDown();
+            this.lblCuotas = new System.Windows.Forms.Label();
             this.dgvDescuentos = new System.Windows.Forms.DataGridView();
             this.COD_MESES = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.COD_AÑOS = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -285,7 +287,7 @@
             this.pan.Controls.Add(this.btnCancelar);
             this.pan.Controls.Add(this.btnSalir);
             this.pan.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pan.Location = new System.Drawing.Point(0, 267);
+            this.pan.Location = new System.Drawing.Point(0, 277);
             this.pan.Name = "pan";
             this.pan.Size = new System.Drawing.Size(987, 61);
             this.pan.TabIndex = 6;
@@ -432,12 +434,30 @@
             this.cboPeriodo.Name = "cboPeriodo";
             this.cboPeriodo.Size = new System.Drawing.Size(100, 21);
             // 
+            // lblCuotas
+            // 
+            this.lblCuotas.Location = new System.Drawing.Point(788, 230);
+            this.lblCuotas.Name = "lblCuotas";
+            this.lblCuotas.AutoSize = true;
+            this.lblCuotas.Text = "CUOTAS";
+            // 
+            // nudCuotas
+            // 
+            this.nudCuotas.Location = new System.Drawing.Point(869, 227);
+            this.nudCuotas.Name = "nudCuotas";
+            this.nudCuotas.Size = new System.Drawing.Size(100, 20);
+            this.nudCuotas.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.nudCuotas.Maximum = new decimal(new int[] { 48, 0, 0, 0 });
+            this.nudCuotas.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            // 
             // frmAdelantos
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(987, 328);
+            this.ClientSize = new System.Drawing.Size(987, 338);
+            this.Controls.Add(this.nudCuotas);
+            this.Controls.Add(this.lblCuotas);
             this.Controls.Add(this.lblPeriodo);
             this.Controls.Add(this.cboPeriodo);
             this.Controls.Add(this.cboAños);
@@ -511,5 +531,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn TRANSFERENCIA;
         private System.Windows.Forms.ComboBox cboAños;
         private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label lblCuotas;
+        private System.Windows.Forms.NumericUpDown nudCuotas;
     }
 }

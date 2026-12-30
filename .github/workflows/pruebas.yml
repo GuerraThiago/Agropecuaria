@@ -1,0 +1,33 @@
+name: Pruebas
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compilar
+        run: msbuild Agropecuaria.sln /p:Configuration=Release /warnaserror- /verbosity:minimal
+      - name: Crear la base con datos inventados
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -f 65001 -i base-de-datos\agropecuaria.sql
+      - name: Probar
+        shell: pwsh
+        run: |
+          $config = "Pruebas\bin\Release\Pruebas.exe.config"
+          (Get-Content $config -Raw).Replace(".\SQLEXPRESS", "(localdb)\MSSQLLocalDB") | Set-Content $config
+          & Pruebas\bin\Release\Pruebas.exe base capturas
+          exit $LASTEXITCODE
+      - name: Guardar las imágenes de las pantallas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas
