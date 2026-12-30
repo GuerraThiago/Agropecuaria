@@ -113,7 +113,7 @@ namespace Agropecuaria
                 case "M":
                     // Deshabilito la grilla, oculto la búsqueda y habilito los controles para el ingreso de datos
                     dgvPuesto.Enabled = false;
-                    dgvPuesto.Height = 192;
+                    dgvPuesto.Height = pan.Top - dgvPuesto.Top - 7;
                     gpbBusquedad_Nombre.Visible = false;
                     txtNombre.Enabled = true;
                     txtJornal.Enabled = true;
@@ -124,7 +124,7 @@ namespace Agropecuaria
                 case "B":
                     // Habilito la grilla, muestro la búsqueda y deshabilito los controles para el ingreso de datos
                     dgvPuesto.Enabled = true;
-                    dgvPuesto.Height = 192;
+                    dgvPuesto.Height = pan.Top - dgvPuesto.Top - 7;
                     gpbBusquedad_Nombre.Visible = true;
                     txtNombre.Enabled = false;
                     txtJornal.Enabled = false;
@@ -135,7 +135,7 @@ namespace Agropecuaria
                 case "C":
                     // Habilito la grilla, oculto la búsqueda y deshabilito los controles para el ingreso de datos
                     dgvPuesto.Enabled = true;
-                    dgvPuesto.Height = 192;
+                    dgvPuesto.Height = pan.Top - dgvPuesto.Top - 7;
                     gpbBusquedad_Nombre.Visible = false;
                     txtNombre.Enabled = false;
                     txtJornal.Enabled = false;

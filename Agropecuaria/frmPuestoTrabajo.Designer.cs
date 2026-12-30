@@ -99,8 +99,8 @@
             this.dgvPuesto.Name = "dgvPuesto";
             this.dgvPuesto.ReadOnly = true;
             this.dgvPuesto.RowHeadersVisible = false;
-            this.dgvPuesto.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.dgvPuesto.Size = new System.Drawing.Size(306, 125);
+            this.dgvPuesto.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.dgvPuesto.Size = new System.Drawing.Size(306, 155);
             this.dgvPuesto.TabIndex = 2;
             this.dgvPuesto.SelectionChanged += new System.EventHandler(this.dgvPuesto_SelectionChanged);
             // 

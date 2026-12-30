@@ -216,7 +216,7 @@
             this.LEGAJO.HeaderText = "LEGAJO";
             this.LEGAJO.Name = "LEGAJO";
             this.LEGAJO.ReadOnly = true;
-            this.LEGAJO.Width = 80;
+            this.LEGAJO.Width = 60;
             // 
             // APELLIDO
             // 
@@ -224,7 +224,7 @@
             this.APELLIDO.HeaderText = "APELLIDO";
             this.APELLIDO.Name = "APELLIDO";
             this.APELLIDO.ReadOnly = true;
-            this.APELLIDO.Width = 120;
+            this.APELLIDO.Width = 105;
             // 
             // NOMBRE
             // 
@@ -232,7 +232,7 @@
             this.NOMBRE.HeaderText = "NOMBRE";
             this.NOMBRE.Name = "NOMBRE";
             this.NOMBRE.ReadOnly = true;
-            this.NOMBRE.Width = 150;
+            this.NOMBRE.Width = 120;
             // 
             // TELEFONO
             // 

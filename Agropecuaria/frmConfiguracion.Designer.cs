@@ -92,9 +92,9 @@
             // 
             // txtPorcentaje
             // 
-            this.txtPorcentaje.Location = new System.Drawing.Point(292, 227);
+            this.txtPorcentaje.Location = new System.Drawing.Point(304, 227);
             this.txtPorcentaje.Name = "txtPorcentaje";
-            this.txtPorcentaje.Size = new System.Drawing.Size(50, 20);
+            this.txtPorcentaje.Size = new System.Drawing.Size(44, 20);
             // 
             // btnGuardar
             // 

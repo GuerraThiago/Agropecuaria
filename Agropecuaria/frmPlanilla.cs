@@ -74,14 +74,16 @@ namespace Agropecuaria
 
         private void MostrarEstado()
         {
-            int vacios = 0;
+            int vacios = 0, enOtroCampo = 0;
             foreach (DataRow fila in planilla.Rows)
             {
-                if (Convert.ToString(fila["JORNADA"]) == "" && Convert.ToString(fila["NOTA"]) == "") vacios++;
+                if (Convert.ToString(fila["JORNADA"]) != "") continue;
+                if (Convert.ToString(fila["NOTA"]).Contains("También en")) enOtroCampo++;
+                else vacios++;
             }
             lblEstado.Text = planilla.Rows.Count == 0
                 ? "No hay empleados con este campo asignado. Marque \"Mostrar empleados de otros campos\" para verlos."
-                : planilla.Rows.Count + " empleados, " + vacios + " sin cargar.";
+                : planilla.Rows.Count + " empleados, " + vacios + " sin cargar" + (enOtroCampo > 0 ? ", " + enOtroCampo + " con jornada en otro campo." : ".");
         }
 
         private bool Guardar()

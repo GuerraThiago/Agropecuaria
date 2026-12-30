@@ -97,6 +97,7 @@
             // 
             this.NOMBRE.DataPropertyName = "NOMBRE";
             this.NOMBRE.HeaderText = "NOMBRE";
+            this.NOMBRE.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.NOMBRE.Name = "NOMBRE";
             this.NOMBRE.ReadOnly = true;
             // 
@@ -104,6 +105,7 @@
             // 
             this.LOCALIDAD.DataPropertyName = "UBICACION";
             this.LOCALIDAD.HeaderText = "LOCALIDAD";
+            this.LOCALIDAD.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LOCALIDAD.Name = "LOCALIDAD";
             this.LOCALIDAD.ReadOnly = true;
             // 

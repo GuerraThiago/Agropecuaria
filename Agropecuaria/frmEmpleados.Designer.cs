@@ -526,6 +526,7 @@
             // 
             this.NOMBRE_CAMPO.DataPropertyName = "NOMBRE_CAMPO";
             this.NOMBRE_CAMPO.HeaderText = "CAMPO";
+            this.NOMBRE_CAMPO.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
             this.NOMBRE_CAMPO.Name = "NOMBRE_CAMPO";
             this.NOMBRE_CAMPO.ReadOnly = true;
             // 

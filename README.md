@@ -6,7 +6,6 @@ Aplicación de escritorio para registrar empleados, horas trabajadas, faltas, ex
 
 > **Estado: versión final del proyecto.** Corrige las fallas de la primera versión, que sigue en el [historial](../../commits). Lo que falta para usarla con datos reales está en [Próxima mejora](#próxima-mejora).
 
-![Liquidación con datos de ejemplo](docs/capturas/11-liquidacion.png)
 
 ## El problema
 
@@ -35,7 +34,6 @@ El sistema se terminó durante las pasantías; no sé si la empresa llegó a imp
 | Liquidación de sueldo | Calcula, avisa qué conviene revisar, cierra el período, imprime el comprobante y exporta a Excel. |
 | Configuración | Porcentaje de presentismo y años disponibles. |
 
-![Planilla diaria con datos de ejemplo](docs/capturas/03-planilla.png)
 
 ## Cómo se calcula la liquidación
 

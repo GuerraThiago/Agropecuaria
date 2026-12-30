@@ -66,6 +66,10 @@ namespace Agropecuaria.Pruebas
                     imagen.Save(Path.Combine(carpeta, nombre + ".png"), ImageFormat.Png);
                 }
                 Programa.Igual("abre " + nombre, true, f.Visible);
+                foreach (Control c in f.Controls)
+                {
+                    if (c is DataGridView) Programa.Igual(nombre + ": la grilla no tapa los botones", true, c.Bottom <= Control<Panel>(f, "pan").Top);
+                }
             }
         }
 
