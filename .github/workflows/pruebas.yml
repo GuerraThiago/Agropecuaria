@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
       - name: Compilar
-        run: msbuild Agropecuaria.sln /p:Configuration=Release /warnaserror- /verbosity:minimal
+        run: msbuild Agropecuaria.sln /p:Configuration=Release /verbosity:minimal
       - name: Crear la base con datos inventados
         shell: pwsh
         run: |
